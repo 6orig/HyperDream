@@ -128,7 +128,7 @@ Independent project. Not affiliated with Xiaomi or Samsung.</string>
     <string name="collapsed">Collapsed</string>
     <string name="autosave_hint">Changes save automatically on this device.</string>
     <string name="saved_locally">Saved on this device · launcher application unverified.</string>
-    <string name="animations_not_working">Warning: launcher effects are unverified. Previews are local. The opt-in native duration test requires the separate 1.4 module and Apply native duration in Device. Native curves and springs remain unsupported.</string>
+    <string name="animations_not_working">Warning: launcher effects are unverified. Previews are local. The opt-in native duration test requires the separate 1.5 module and Apply native duration in Device. Native curves and springs remain unsupported.</string>
     <string name="tab_fingerprints">Fingerprints</string>
     <string name="fingerprint_hero">A touch of character.</string>
     <string name="fingerprint_caption">Explore fingerprint-style effects in a local touch preview.</string>
@@ -155,7 +155,7 @@ Independent project. Not affiliated with Xiaomi or Samsung.</string>
     <string name="systemui_unavailable">System UI package is unavailable in this profile. No restart requested.</string>
     <string name="systemui_profile">Restart refused outside the owner profile. No restart requested.</string>
     <string name="systemui_failed">Restart was denied or a process/user safety check failed. No successful restart confirmed.</string>
-    <string name="native_probe_heading">Native Runtime test · 1.4</string>
+    <string name="native_probe_heading">Native Runtime test · 1.5</string>
     <string name="native_probe_details">Install or update the separate HyperDream Native Duration Test ZIP through your root manager, then reboot. Requires arm64 HyperOS Runtime and Zygisk Next module API v4 / HYOS API v1, including companion support. Duration hooking is disabled by default and admits one exact Rust library image after hashing immutable segments. Curves and springs are not hooked natively. It may crash the launcher: have recovery access. Disable this root module and reboot to remove all its hooks.</string>
     <string name="hook_report_title">Hook report</string>
     <string name="hook_report_consent">Generate a report to review, copy or share. Includes device/build versions, launcher library inspection and historical hook status. Root collection additionally reads the HyperDream native log tag, module status, native duration configuration, launcher PIDs and target-library mapping flags (no full map paths). It does not restart anything, change settings or upload automatically. Logs may contain older builds. Installed hooks and ratio writes do not certify visible animation changes.</string>
@@ -170,7 +170,7 @@ Independent project. Not affiliated with Xiaomi or Samsung.</string>
     <string name="themes_apply">Apply theme</string>
     <string name="themes_current">Current: %1$s</string>
     <string name="themes_opaque">Reduce glass transparency</string>
-    <string name="themes_scope">Your choice changes this app only, not the launcher or hook. Material You stays as-is until you choose. Liquid Glass is an Android interpretation with a frosted floating navigation layer, edge highlights and touch lighting—not Apple’s proprietary renderer. Reduce transparency makes it opaque for readability. All themes follow system light/dark mode.</string>
+    <string name="themes_scope">Your choice changes this app only, not the launcher or hook. Material You stays as-is until you choose. Apple-inspired uses large titles, inset grouped settings, segmented duration controls, compact row actions, restyled switches/sliders and a floating frosted tab bar. ColorOS-inspired uses spacious grouped cards, larger typography and rounded controls. These are Android interpretations—not native Apple or OPPO frameworks, fonts or proprietary renderers. Reduce transparency makes it opaque for readability. All themes follow system light/dark mode.</string>
     <string-array name="studio_theme_names">
         <item>Material You</item><item>ColorOS-inspired</item><item>Liquid Glass-inspired</item><item>Xiaomi-inspired</item>
     </string-array>
@@ -178,9 +178,9 @@ Independent project. Not affiliated with Xiaomi or Samsung.</string>
         <item>Material You
 Wallpaper colors · tonal surfaces</item>
         <item>ColorOS-inspired
-Jade accent · soft rounded cards</item>
+Grouped cards · spacious typography · rounded controls</item>
         <item>Liquid Glass-inspired
-Frosted floating bar · edge highlights</item>
+Apple-inspired grouped lists · segmented controls · frosted tabs</item>
         <item>Xiaomi-inspired
 Warm orange · clean neutral surfaces</item>
     </string-array>
@@ -203,7 +203,7 @@ Warm orange · clean neutral surfaces</item>
 Duration enabled: %1$s
 Multiplier: %2$.2f×
 
-Requires the 1.4 native module already installed/enabled. This writes only HyperDream’s own module configuration—not Android settings or launcher files—and does not restart anything. Restart the launcher afterwards. Turning off duration and applying again disables the hook on the next launcher start; 1.0× also installs no duration hook.
+Requires the 1.5 native module already installed/enabled. This writes only HyperDream’s own module configuration—not Android settings or launcher files—and does not restart anything. Restart the launcher afterwards. Turning off duration and applying again disables the hook on the next launcher start; 1.0× also installs no duration hook.
 
 An exact-image check prevents known mismatches but cannot guarantee safety. Have recovery access; disable HyperDream Native Duration Test in your root manager and reboot if Home fails. Hooks affect only consumers of this duration ratio; native curves/springs remain unsupported.</string>
     <string name="native_duration_idle">Not applied from this screen. Saved UI settings alone do not configure the native module. Collect a hook report to inspect its configuration and runtime stages.</string>

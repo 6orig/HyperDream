@@ -9,7 +9,7 @@ public final class NativeDurationConfigTest {
         assertTrue(command.contains("id -u"));
         assertTrue(command.contains("am get-current-user"));
         assertTrue(command.contains("test ! -L " + NativeHookReport.MODULE));
-        assertTrue(command.contains("versionCode=16"));
+        assertTrue(command.contains("versionCode=17"));
         assertTrue(command.contains("HDD1\\n1\\n1500\\n"));
         assertTrue(command.contains("chmod 600"));
         assertTrue(command.contains("mv -f"));

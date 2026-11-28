@@ -1,6 +1,6 @@
 id=hyperdream_runtime
 name=HyperDream Native Duration Test
-version=1.4-native-test
-versionCode=16
+version=1.5-studio
+versionCode=17
 author=HyperDream
 description=Experimental exact-image native duration hook, disabled by default. Requires Zygisk Next Runtime API v1 / module API v4. Disable this module and reboot to remove all hooks.

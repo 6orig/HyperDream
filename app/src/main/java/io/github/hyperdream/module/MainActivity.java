@@ -197,8 +197,14 @@ public final class MainActivity extends AppCompatActivity {
         findViewById(R.id.copy_hook_diagnostics).setOnClickListener(copyDiagnostics);
         findViewById(R.id.restart_launcher).setOnClickListener(view -> showRestartConfirmation());
         findViewById(R.id.restart_systemui).setOnClickListener(view -> showSystemUiConfirmation());
+        findViewById(R.id.layout_preferences).setOnClickListener(view -> StudioAppearance.dialog(this));
+        findViewById(R.id.icon_studio).setOnClickListener(view -> startActivity(new android.content.Intent(this, IconPackActivity.class)));
+        findViewById(R.id.motion_profiles).setOnClickListener(view -> ProfileLibrary.show(this, () -> {
+            bind(SettingsStore.read(this)); bindSpring(SettingsStore.readSpring(this)); showConfiguration(SettingsStore.read(this));
+        }));
+        StudioAppearance.apply(this);
         studioMotion.bind(root);
-        studioMotion.refresh();
+        studioMotion.refresh(StudioAppearance.motion(this));
         if (savedInstanceState == null) {
             cardStack.post(entrance);
         }
@@ -338,7 +344,7 @@ public final class MainActivity extends AppCompatActivity {
     protected void onResume() {
         super.onResume();
         refreshHookReport();
-        studioMotion.refresh();
+        studioMotion.refresh(StudioAppearance.motion(this));
         navigation.refreshBackdrop();
         navigation.postDelayed(navigation::refreshBackdrop, 650);
         RestartGuard.observe(restartStateChanged);
@@ -378,7 +384,7 @@ public final class MainActivity extends AppCompatActivity {
             page.setVisibility(visible ? View.VISIBLE : View.GONE);
             page.setAlpha(1f);
             page.setTranslationY(0f);
-            if (visible && animate && ValueAnimator.areAnimatorsEnabled()) {
+            if (visible && animate && StudioAppearance.motion(this)) {
                 page.setAlpha(0f);
                 page.setTranslationY(10 * getResources().getDisplayMetrics().density);
                 page.animate().alpha(1f).translationY(0f).setDuration(220).setStartDelay(0)
@@ -628,7 +634,7 @@ public final class MainActivity extends AppCompatActivity {
     }
 
     private void animateEntrance() {
-        if (!ValueAnimator.areAnimatorsEnabled()) {
+        if (!StudioAppearance.motion(this)) {
             return;
         }
         float distance = 14 * getResources().getDisplayMetrics().density;

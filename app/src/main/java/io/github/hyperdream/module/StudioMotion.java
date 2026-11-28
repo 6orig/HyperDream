@@ -54,7 +54,7 @@ final class StudioMotion {
         view.animate().cancel();
         view.setTranslationY(0);
         view.setAlpha(1);
-        if (ValueAnimator.areAnimatorsEnabled() && view.isShown()) {
+        if (StudioAppearance.motion(view.getContext()) && view.isShown()) {
             view.setAlpha(0.6f);
             view.animate().alpha(1).setDuration(180).setStartDelay(0).start();
         }

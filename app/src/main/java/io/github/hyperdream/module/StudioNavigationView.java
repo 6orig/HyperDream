@@ -68,7 +68,7 @@ public final class StudioNavigationView extends BottomNavigationView {
                     new int[]{0x42ffffff, 0x05ffffff, ColorUtils.setAlphaComponent(primaryColor, 14)},
                     new float[]{0, .5f, 1}, Shader.TileMode.CLAMP));
             canvas.drawRoundRect(bounds, radius, radius, surface);
-            if (touchX >= 0 && android.animation.ValueAnimator.areAnimatorsEnabled()) {
+            if (touchX >= 0 && StudioAppearance.motion(getContext())) {
                 surface.setShader(new RadialGradient(touchX, radius, getHeight(),
                         0x44ffffff, 0x00ffffff, Shader.TileMode.CLAMP));
                 canvas.drawRoundRect(bounds, radius, radius, surface);

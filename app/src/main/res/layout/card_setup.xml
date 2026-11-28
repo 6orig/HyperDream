@@ -26,7 +26,14 @@
 
             </LinearLayout>
 
-    <TextView style="@style/StudioTitle" android:text="@string/themes_heading" />
+    <TextView style="@style/StudioTitle" android:text="@string/personalization_heading" />
+    <TextView style="@style/StudioBody" android:text="@string/personalization_scope" />
+    <com.google.android.material.button.MaterialButton android:id="@+id/layout_preferences" style="@style/StudioButton" android:text="@string/personalization_open" />
+    <com.google.android.material.button.MaterialButton android:id="@+id/icon_studio" style="@style/StudioButton" android:text="@string/icon_packs_open" />
+    <TextView style="@style/StudioTitle" android:layout_marginTop="24dp" android:text="@string/profiles_heading" />
+    <TextView style="@style/StudioBody" android:text="@string/profiles_scope" />
+    <com.google.android.material.button.MaterialButton android:id="@+id/motion_profiles" style="@style/StudioButton" android:text="@string/profiles_open" />
+    <TextView style="@style/StudioTitle" android:layout_marginTop="24dp" android:text="@string/themes_heading" />
     <TextView android:id="@+id/theme_summary" style="@style/StudioBody" />
     <com.google.android.material.button.MaterialButton android:id="@+id/choose_theme" style="@style/StudioButton" android:text="@string/themes_choose" />
     <com.google.android.material.materialswitch.MaterialSwitch android:id="@+id/opaque_glass" style="@style/StudioSwitch" android:text="@string/themes_opaque" />

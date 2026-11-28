@@ -17,7 +17,7 @@ final class NativeDurationConfig {
         return "test \"$(id -u)\" = 0 || exit 77; test \"$(am get-current-user)\" = 0 || exit 78; "
                 + "test -d " + dir + " && test ! -L " + dir + " || exit 79; "
                 + "test ! -e " + dir + "/disable && test ! -e " + dir + "/remove || exit 80; "
-                + "grep -qx 'versionCode=16' " + dir + "/module.prop || exit 81; "
+                + "grep -qx 'versionCode=17' " + dir + "/module.prop || exit 81; "
                 + "test ! -L " + dir + "/duration.conf && test ! -L " + dir + "/duration.conf.tmp || exit 82; "
                 + "umask 077; printf 'HDD1\\n" + (enabled ? "1" : "0") + "\\n" + scale + "\\n' > " + dir + "/duration.conf.tmp || exit 83; "
                 + "chmod 600 " + dir + "/duration.conf.tmp && mv -f " + dir + "/duration.conf.tmp " + dir + "/duration.conf || exit 84; "
@@ -42,7 +42,7 @@ final class NativeDurationConfig {
                 return "Native configuration saved: enabled=" + settings.enabled + ", duration multiplier=" + settings.durationScale
                         + ". Restart the launcher (or reboot) to use it. Saving is NOT hook installation or visual success.";
             return "Configuration not confirmed (exit=" + process.exitValue()
-                    + "). Install/enable the 1.4 native module first, allow root, and collect a report. No hook success inferred.";
+                    + "). Install/enable the 1.5 native module first, allow root, and collect a report. No hook success inferred.";
         } catch (InterruptedException interrupted) {
             Thread.currentThread().interrupt(); return "Interrupted; configuration state is unknown. Collect a report.";
         } catch (IOException | RuntimeException failed) {

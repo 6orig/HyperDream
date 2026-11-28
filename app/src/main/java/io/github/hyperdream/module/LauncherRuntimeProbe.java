@@ -25,7 +25,7 @@ final class LauncherRuntimeProbe {
                     ? R.string.runtime_flutter_indicators : R.string.runtime_no_indicators);
             String evidence = result.evidence.isEmpty() ? context.getString(R.string.runtime_no_evidence)
                     : String.join("\n", result.evidence);
-            return explanation + "\n\n" + evidence + "\n\n"
+            return explanation + "\n\n" + evidence + "\n\n" + RustImageIdentity.describe(sources) + "\n\n"
                     + context.getString(result.complete ? R.string.runtime_scan_complete : R.string.runtime_scan_partial);
         } catch (PackageManager.NameNotFoundException | RuntimeException unavailable) {
             return context.getString(R.string.runtime_unavailable);

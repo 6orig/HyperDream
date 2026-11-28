@@ -16,6 +16,7 @@ final class NativeHookReport {
     // Fixed command only: no settings or UI text is interpolated into a shell.
     static final String COMMAND = "test \"$(id -u)\" = 0 || exit 77; "
             + "test \"$(am get-current-user)\" = 0 || exit 78; "
+            + "echo RUNTIME_ENVIRONMENT; test ! -x /system_ext/bin/hyos_spawner || echo HYOS_SPAWNER_PRESENT; "
             + "echo NATIVE_MODULE_STATUS; "
             + "if test -d " + MODULE + "; then "
             + "head -c 2048 " + MODULE + "/module.prop; echo; "
@@ -30,8 +31,8 @@ final class NativeHookReport {
             + "echo TARGET_MAPS_PID=$p; "
             + "if test -r /proc/$p/maps; then "
             + "awk '{n=split($NF,a,\"/\"); if(a[n]==\"libapp.so\") app=1; "
-            + "if(a[n]==\"libapp_launcher.so\") launcher=1; if(a[n]==\"libhyper_os_flutter.so\") engine=1} "
-            + "END {print \"mapped_libapp=\" (app+0) \" mapped_launcher=\" (launcher+0) \" mapped_engine=\" (engine+0)}' /proc/$p/maps; "
+            + "if(a[n]==\"libapp_launcher.so\") launcher=1; if(a[n]==\"libhyper_os_flutter.so\") engine=1; if(index($NF,\"libhyperdream_runtime.so\")) payload=1} "
+            + "END {print \"mapped_libapp=\" (app+0) \" mapped_launcher=\" (launcher+0) \" mapped_engine=\" (engine+0) \" mapped_payload_name=\" (payload+0)}' /proc/$p/maps; "
             + "else echo MAPS_UNAVAILABLE; fi; done; "
             + "echo NATIVE_LOG_HISTORY; "
             + "/system/bin/logcat -g >/dev/null 2>&1 || exit 82; "
@@ -80,11 +81,12 @@ final class NativeHookReport {
                 + "\nDuration enabled=" + settings.enabled + " scale=" + settings.durationScale
                 + " curve=" + settings.curve + " scaleDelays=" + settings.scaleDelays
                 + "\nSpring: " + SettingsStore.readSpring(context).snapshot()
+                + "\n\nCURRENT EVIDENCE / NEXT STEP\n" + NativeDiagnosis.explain(nativeOutput, BuildConfig.BUILD_ID)
                 + "\n\nNATIVE DURATION: EXPERIMENTAL / DEVICE EFFECT UNVERIFIED"
                 + "\nAn opt-in native duration updater hook is implemented for one exact libapp_launcher.so image."
                 + " Both immutable segment hashes must match before hooking. Curves/springs remain NOT IMPLEMENTED natively."
                 + "\nExpected Rust file SHA256: df847e90cb030800d33c0a974ec23a721883ec682844194bccc2f3b9631269b0"
-                + "\nNative configuration is separate from saved UI settings: install the 1.4 module, explicitly Apply native duration, then restart launcher."
+                + "\nNative configuration is separate from saved UI settings: install the 1.5 module, explicitly Apply native duration, then restart launcher."
                 + " Scale 1.0 and disabled settings deliberately install no duration hook."
                 + "\nNative stages: RUNTIME_REGISTRATION(result=0) -> LAUNCHER_SPECIALIZED"
                 + " -> OBSERVER_INSTALLED -> IMAGE_SEEN. Observer stages do not mean duration hook installed."
