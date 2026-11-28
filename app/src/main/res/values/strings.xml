@@ -170,7 +170,7 @@ Independent project. Not affiliated with Xiaomi or Samsung.</string>
     <string name="themes_apply">Apply theme</string>
     <string name="themes_current">Current: %1$s</string>
     <string name="themes_opaque">Reduce glass transparency</string>
-    <string name="themes_scope">Your choice changes this app only, not the launcher or hook. Material You stays as-is until you choose. Apple-inspired uses large titles, inset grouped settings, segmented duration controls, compact row actions, restyled switches/sliders and a floating frosted tab bar. ColorOS-inspired uses spacious grouped cards, larger typography and rounded controls. These are Android interpretations—not native Apple or OPPO frameworks, fonts or proprietary renderers. Reduce transparency makes it opaque for readability. All themes follow system light/dark mode.</string>
+    <string name="themes_scope">Your choice changes this app only, not the launcher or hook. Material You stays as-is until you choose. Apple-inspired uses large titles, inset grouped settings, segmented duration controls, compact row actions, restyled switches/sliders and a floating frosted tab bar with a live magnifying glass lens that follows taps/drags, refracts the actual tab icons and reflects a lit rim. ColorOS-inspired uses spacious grouped cards, larger typography and rounded controls. These are Android interpretations—not native Apple or OPPO frameworks, fonts or proprietary renderers. Reduce transparency makes it opaque and disables the optical lens. Reduce interface motion removes animated settling. All themes follow system light/dark mode.</string>
     <string-array name="studio_theme_names">
         <item>Material You</item><item>ColorOS-inspired</item><item>Liquid Glass-inspired</item><item>Xiaomi-inspired</item>
     </string-array>
@@ -180,7 +180,7 @@ Wallpaper colors · tonal surfaces</item>
         <item>ColorOS-inspired
 Grouped cards · spacious typography · rounded controls</item>
         <item>Liquid Glass-inspired
-Apple-inspired grouped lists · segmented controls · frosted tabs</item>
+Apple-inspired grouped lists · live refracting tab lens</item>
         <item>Xiaomi-inspired
 Warm orange · clean neutral surfaces</item>
     </string-array>

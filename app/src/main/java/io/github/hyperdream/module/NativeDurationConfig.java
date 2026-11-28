@@ -17,7 +17,7 @@ final class NativeDurationConfig {
         return "test \"$(id -u)\" = 0 || exit 77; test \"$(am get-current-user)\" = 0 || exit 78; "
                 + "test -d " + dir + " && test ! -L " + dir + " || exit 79; "
                 + "test ! -e " + dir + "/disable && test ! -e " + dir + "/remove || exit 80; "
-                + "grep -qx 'versionCode=17' " + dir + "/module.prop || exit 81; "
+                + "grep -qx 'versionCode=18' " + dir + "/module.prop || exit 81; "
                 + "test ! -L " + dir + "/duration.conf && test ! -L " + dir + "/duration.conf.tmp || exit 82; "
                 + "umask 077; printf 'HDD1\\n" + (enabled ? "1" : "0") + "\\n" + scale + "\\n' > " + dir + "/duration.conf.tmp || exit 83; "
                 + "chmod 600 " + dir + "/duration.conf.tmp && mv -f " + dir + "/duration.conf.tmp " + dir + "/duration.conf || exit 84; "

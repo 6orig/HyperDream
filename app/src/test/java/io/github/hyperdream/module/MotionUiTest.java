@@ -444,7 +444,7 @@ public final class MotionUiTest {
 
     @Test
     public void materialFourDestinationNavigationIncludesFingerprintPage() {
-        assertEquals("1.5-studio", BuildConfig.VERSION_NAME);
+        assertEquals("1.5.1-glass", BuildConfig.VERSION_NAME);
         StudioNavigationView navigation = activity.findViewById(R.id.studio_navigation);
         assertTrue(navigation instanceof com.google.android.material.bottomnavigation.BottomNavigationView);
         assertEquals(4, navigation.getMenu().size());
