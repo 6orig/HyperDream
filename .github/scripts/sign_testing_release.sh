@@ -57,3 +57,11 @@ for apk in "$DIR"/*.apk; do
   (cd "$DIR" && sha256sum "$(basename "$apk")" >> SHA256SUMS.txt)
 done
 printf '\nPublished APKs re-signed with persistent TESTING identity. Certificate DER SHA-256 is in SIGNING-CERTIFICATE.txt. Not a production/release key. Old per-run debug certificates cannot be reproduced from APKs.\n' >> "$DIR/BUILD-INFO.txt"
+
+python3 - "$DIR" <<'PYVERIFY'
+import sys, zipfile
+from pathlib import Path
+for path in Path(sys.argv[1]).glob('*.apk'):
+    with zipfile.ZipFile(path) as apk:
+        assert apk.testzip() is None, f'Corrupt signed APK: {path.name}'
+PYVERIFY

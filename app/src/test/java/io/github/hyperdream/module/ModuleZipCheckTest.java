@@ -12,7 +12,7 @@ public final class ModuleZipCheckTest {
     }
     @Test public void completeStructureIsNotMistakenForHookSuccess()throws Exception{
         String result=ModuleZipCheck.check(archive("module.prop","META-INF/com/google/android/update-binary","META-INF/com/google/android/updater-script","customize.sh","zn_modules.txt","duration.conf","lib/arm64-v8a/libhyperdream_runtime.so"));
-        assertTrue(result.contains("CRCs passed"));assertTrue(result.contains("does NOT establish"));
+        assertTrue(result.contains("DO NOT INSTALL"));assertTrue(result.contains("CRCs passed"));assertTrue(result.contains("does NOT establish"));
     }
     @Test public void randomDataIsRejected()throws Exception{File f=temp.newFile();try(FileOutputStream o=new FileOutputStream(f)){o.write(new byte[]{0,1,2});}assertTrue(ModuleZipCheck.check(f).contains("corrupt ZIP"));}
 }
