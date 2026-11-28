@@ -39,6 +39,10 @@ jobs:
             g++ -std=c++17 -Wall -Wextra -Werror -fsanitize=address,undefined -Iapp/src/main/cpp "app/src/test/cpp/${name}_test.cpp" -o "/tmp/hd-${name}-test"
             "/tmp/hd-${name}-test"
           done
+      - uses: actions/cache@v4
+        with:
+          path: ~/.m2/repository/org/robolectric
+          key: robolectric-sdk-4.14.1-i7
       - uses: gradle/actions/setup-gradle@v4
       - name: Test, lint, and assemble debug APK
         shell: bash

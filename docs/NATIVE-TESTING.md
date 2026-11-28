@@ -1,3 +1,5 @@
+> **1.6 update:** native ZIPs now include the missing standard installer entry files. Duration configuration supports 0.1–10×, still off by default and exact-image gated. Direct testing-release assets and an in-app read-only package checker avoid confusion between APK, outer Actions archive and inner module ZIP. See [the current installation/repair instructions](MOTION-LAB-1.6.md). The 1.4 procedure below is historical context; use the matching current APK/module pair.
+
 # HyperDream 1.4-native-test: first opt-in native duration hook
 
 **Not a guaranteed fix.** This version implements a real native updater detour for **one exactly identified Rust library**, rather than only observing loading. It has not been tested on a phone. Registration, function execution, field modification and visible transitions are different milestones.

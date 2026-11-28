@@ -136,6 +136,9 @@ public final class MainActivity extends AppCompatActivity {
         springResponse = findViewById(R.id.spring_response);
         springDamping = findViewById(R.id.spring_damping);
         hookReport = findViewById(R.id.hook_report);
+        // These controls already persist to our validated settings store. Restoring stale
+        // Android view state after binding can otherwise overwrite newly imported settings.
+        for(View control:new View[]{enableDuration,durationPresets,durationSlider,curvePresets,scaleDelays,enableSpring,springResponse,springDamping})control.setSaveFromParentEnabled(false);
         bind(SettingsStore.read(this));
         bindSpring(SettingsStore.readSpring(this));
         enableSpring.setOnCheckedChangeListener((button, checked) -> saveSpring());
