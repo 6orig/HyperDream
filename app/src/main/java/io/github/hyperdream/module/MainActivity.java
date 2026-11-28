@@ -256,9 +256,8 @@ public final class MainActivity extends AppCompatActivity {
                 .setPositiveButton(R.string.themes_apply, (popup, which) -> {
                     if (choice[0] >= 0) { StudioThemes.select(this, StudioThemes.IDS[choice[0]]); recreate(); }
                 }).create();
-        dialog.setOnShowListener(popup -> dialog.getButton(android.content.DialogInterface.BUTTON_POSITIVE)
-                .setEnabled(choice[0] >= 0));
         dialog.show();
+        dialog.getButton(android.content.DialogInterface.BUTTON_POSITIVE).setEnabled(choice[0] >= 0);
     }
 
     private void showHookReportOptions() {
@@ -318,6 +317,8 @@ public final class MainActivity extends AppCompatActivity {
         super.onResume();
         refreshHookReport();
         studioMotion.refresh();
+        navigation.refreshBackdrop();
+        navigation.postDelayed(navigation::refreshBackdrop, 650);
         RestartGuard.observe(restartStateChanged);
     }
 

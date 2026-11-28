@@ -68,6 +68,23 @@ public final class StudioThemesTest {
             assertFalse(StudioThemes.chosen(activity));
         }
     }
+    @Test public void tappingAThemeOnlyStagesItUntilApplyAndCancelDiscardsIt() {
+        try (org.robolectric.android.controller.ActivityController<MainActivity> controller =
+                     Robolectric.buildActivity(MainActivity.class).setup()) {
+            MainActivity activity = controller.get();
+            activity.findViewById(R.id.choose_theme).performClick();
+            androidx.appcompat.app.AlertDialog dialog = (androidx.appcompat.app.AlertDialog)
+                    org.robolectric.shadows.ShadowDialog.getLatestDialog();
+            android.widget.ListView list = dialog.getListView();
+            list.performItemClick(null, 2, 2);
+            assertTrue(dialog.getButton(-1).isEnabled());
+            assertFalse(StudioThemes.chosen(activity));
+            dialog.getButton(-2).performClick();
+            Shadows.shadowOf(android.os.Looper.getMainLooper()).idle();
+            assertEquals(StudioThemes.MATERIAL, StudioThemes.read(activity));
+            assertFalse(StudioThemes.chosen(activity));
+        }
+    }
     @Test public void blurKeepsUniformImageStableAndSpreadsSingleBrightPixel() {
         int[] uniform = new int[25]; java.util.Arrays.fill(uniform, 0xff808080);
         GlassBackdrop.blur(uniform, new int[25], 5, 5);
