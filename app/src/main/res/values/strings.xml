@@ -165,4 +165,33 @@ Independent project. Not affiliated with Xiaomi or Samsung.</string>
     <string name="report_copy">Copy</string>
     <string name="report_share">Share report</string>
     <string name="report_no_share_app">No sharing app found. Generate the report again and choose Copy.</string>
+    <string name="themes_heading">Themes</string>
+    <string name="themes_choose">Choose app theme</string>
+    <string name="themes_apply">Apply theme</string>
+    <string name="themes_current">Current: %1$s</string>
+    <string name="themes_opaque">Reduce glass transparency</string>
+    <string name="themes_scope">Your choice changes this app only, not the launcher or hook. Material You stays as-is until you choose. Liquid Glass is an Android interpretation with a frosted floating navigation layer, edge highlights and touch lighting—not Apple’s proprietary renderer. Reduce transparency makes it opaque for readability. All themes follow system light/dark mode.</string>
+    <string-array name="studio_theme_names">
+        <item>Material You</item><item>ColorOS-inspired</item><item>Liquid Glass-inspired</item><item>Xiaomi-inspired</item>
+    </string-array>
+    <string-array name="studio_theme_choices">
+        <item>Material You
+Wallpaper colors · tonal surfaces</item>
+        <item>ColorOS-inspired
+Jade accent · soft rounded cards</item>
+        <item>Liquid Glass-inspired
+Frosted floating bar · edge highlights</item>
+        <item>Xiaomi-inspired
+Warm orange · clean neutral surfaces</item>
+    </string-array>
+    <string name="export_probe">Save native probe ZIP</string>
+    <string name="export_launcher">Export launcher libraries</string>
+    <string name="export_explanation">Choose where to save a ZIP. Library export reads only named arm64 files from the installed launcher APKs—including libapp_launcher.so—and adds SHA-256 checksums; no root, execution or automatic upload. Libraries stored outside the APK are not collected. The probe ZIP still needs manual installation in your root manager and a reboot. It observes loading only, not animation timing.</string>
+    <string name="export_consent">Export only the named launcher libraries and a build/checksum report to a location you choose. This may be tens of megabytes. No private app data, process memory, root commands or automatic upload. Review the archive before sharing.</string>
+    <string name="export_probe_consent">Save the experimental native probe ZIP. Saving does not install or enable it. Requires compatible Zygisk Next HYOS Runtime support. It does not change animation timing. Native hooks can crash the launcher: have a root-module recovery method first. Disable HyperDream Native Runtime Probe in your root manager and reboot to remove it; uninstalling the APK alone does not remove the module.</string>
+    <string name="export_save">Choose save location</string>
+    <string name="export_working">Exporting…</string>
+    <string name="export_done">Saved. Nothing was installed or uploaded.</string>
+    <string name="export_failed">Export failed (%1$s). Any incomplete destination was deleted where possible. Please send the hook report instead.</string>
+    <string name="export_picker_missing">No document picker is available on this device.</string>
 </resources>

@@ -1,10 +1,12 @@
+> **1.3-probe shortcuts:** Device → **Save native probe ZIP** saves the same probe ZIP through Android’s file picker (manual root-manager installation + reboot still required). **Export launcher libraries** copies the named APK arm64 libraries, including `libapp_launcher.so`, plus SHA-256/version metadata to a chosen ZIP without root or uploading. The engine outside the APK is not included. Native observation now recognizes `libapp_launcher.so` as well. Themes do not change hook support.
+
 # HyperDream 1.2-probe: native Runtime diagnostic test
 
 ## What this build does (and does not do)
 
 This is a **native loading / library observer test**, not a working native animation customization release. Existing Java controls and local previews are retained. Native duration, curve and spring replacement are **not implemented**. There is no validated launcher animation ABI/profile yet. We do not guess offsets or Dart calling conventions.
 
-The separate root-manager ZIP registers a Zygisk Next API v4 module for `/system_ext/bin/hyos_spawner`. It registers HYOS Runtime API v1 and admits only **both package and main process `com.miui.home`**. Only after launcher specialization does it install a pass-through observer on the standard `android_dlopen_ext` and `dlopen` entries (reported separately). It never hooks the shared spawner's loader. The observer calls the corresponding original loader exactly once with unchanged arguments, preserves its result and errno, then reports only `libapp.so` / `libhyper_os_flutter.so` identities. It also inventories libraries already mapped at specialization. No global clock scaling, launcher code patching, persistent launcher file modification, threads, JNI or guessed addresses are used.
+The separate root-manager ZIP registers a Zygisk Next API v4 module for `/system_ext/bin/hyos_spawner`. It registers HYOS Runtime API v1 and admits only **both package and main process `com.miui.home`**. Only after launcher specialization does it install a pass-through observer on the standard `android_dlopen_ext` and `dlopen` entries (reported separately). It never hooks the shared spawner's loader. The observer calls the corresponding original loader exactly once with unchanged arguments, preserves its result and errno, then reports only `libapp.so` / `libapp_launcher.so` / `libhyper_os_flutter.so` identities. It also inventories libraries already mapped at specialization. No global clock scaling, launcher code patching, persistent launcher file modification, threads, JNI or guessed addresses are used.
 
 Observing a library load is a real native observer hook, **not an animation hook**. Runtime library identity helps select a future exact-build resolver, but does not identify the animation functions by itself. A later step still needs matching binary/source analysis and a validated resolver before duration can be changed. A loader path that bypasses both public loader entries may not be observed; missing images are inconclusive.
 
@@ -35,7 +37,7 @@ Every native log line includes the payload's Git revision, PID, a stage and `ani
 - `OBSERVER_INSTALLED`: pass-through loader observer installed, **not animation applied**.
 - `OBSERVER_FAILED` / `OBSERVER_UNAVAILABLE`: observer could not install. Report the result.
 - `IMAGE_SEEN`: target ELF appeared, with bounded GNU build ID if available. No base addresses or full library paths are logged. `unavailable` is not a guessed identity.
-- `mapped_libapp` / `mapped_engine`: current mappings in an exact-name validated launcher process. Presence is independent evidence only, not proof the observer ran.
+- `mapped_libapp` / `mapped_launcher` / `mapped_engine`: current mappings in an exact-name validated launcher process. Presence is independent evidence only, not proof the observer ran.
 - `NOT_INSTALLED`: module directory absent. Installed files / disabled markers are not proof of what is loaded in the current process; changes require reboot.
 - No lines: could be root denial, unsupported API, disabled module, log rotation, tag filtering or failed injection. Do not infer a working hook or definitive failure.
 

@@ -11,7 +11,8 @@ inline const char* target_image(const char* path) {
     if (!path) return nullptr;
     const char* slash = std::strrchr(path, '/');
     const char* base = slash ? slash + 1 : path;
-    return (!std::strcmp(base, "libapp.so") || !std::strcmp(base, "libhyper_os_flutter.so"))
+    return (!std::strcmp(base, "libapp.so") || !std::strcmp(base, "libapp_launcher.so")
+        || !std::strcmp(base, "libhyper_os_flutter.so"))
         ? base : nullptr;
 }
 // Bounded ELF note parser: malformed notes are rejected, never followed out of range.

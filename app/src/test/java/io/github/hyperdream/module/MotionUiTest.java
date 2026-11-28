@@ -318,11 +318,13 @@ public final class MotionUiTest {
     }
 
     @Test
-    public void suppliedHeaderLogoIsRetainedAndLauncherUsesAdaptiveIcon() {
+    public void headerAndLauncherBothUseNewAdaptiveIcon() {
         android.graphics.Bitmap logo = android.graphics.BitmapFactory.decodeResource(
                 activity.getResources(), R.drawable.ic_launcher);
         assertEquals(1080, logo.getWidth());
         assertEquals(1080, logo.getHeight());
+        android.widget.ImageView header = activity.findViewById(R.id.studio_logo);
+        assertTrue(header.getDrawable() instanceof android.graphics.drawable.AdaptiveIconDrawable);
         assertEquals(R.mipmap.ic_launcher, activity.getApplicationInfo().icon);
         assertTrue(activity.getDrawable(R.mipmap.ic_launcher)
                 instanceof android.graphics.drawable.AdaptiveIconDrawable);
@@ -428,7 +430,7 @@ public final class MotionUiTest {
 
     @Test
     public void materialFourDestinationNavigationIncludesFingerprintPage() {
-        assertEquals("1.2.1-probe", BuildConfig.VERSION_NAME);
+        assertEquals("1.3-probe", BuildConfig.VERSION_NAME);
         StudioNavigationView navigation = activity.findViewById(R.id.studio_navigation);
         assertTrue(navigation instanceof com.google.android.material.bottomnavigation.BottomNavigationView);
         assertEquals(4, navigation.getMenu().size());

@@ -26,6 +26,8 @@ source, dest = os.environ['SOURCE'], Path(os.environ['DEST'])
 name = f"HyperDream-NativeProbe-{os.environ['VERSION']}-{os.environ['REVISION']}.zip"
 with zipfile.ZipFile(source) as apk:
     payload = apk.read('lib/arm64-v8a/libhyperdream_runtime.so')
+    for template in ('module.prop', 'customize.sh', 'zn_modules.txt', 'skip_mount'):
+        assert apk.read('assets/' + template) == Path('native-runtime', template).read_bytes(), 'Missing/mismatched in-app probe template'
 assert payload[:4] == b'\x7fELF', 'Missing native ELF payload'
 assert int.from_bytes(payload[18:20], 'little') == 183, 'Payload is not AArch64'
 with zipfile.ZipFile(dest / name, 'w', zipfile.ZIP_DEFLATED) as module:

@@ -1,0 +1,26 @@
+<resources>
+    <color name="coloros_primary">#16734B</color>
+    <color name="coloros_on_primary">#FFFFFF</color>
+    <color name="coloros_primary_container">#D7F4E4</color>
+    <color name="coloros_on_primary_container">#043820</color>
+    <color name="coloros_background">#F3F7F4</color>
+    <color name="coloros_surface">#FFFFFF</color>
+    <color name="coloros_on_surface">#18211D</color>
+    <color name="coloros_muted">#45554B</color>
+    <color name="glass_primary">#275EAB</color>
+    <color name="glass_on_primary">#FFFFFF</color>
+    <color name="glass_primary_container">#DBE9FF</color>
+    <color name="glass_on_primary_container">#092E60</color>
+    <color name="glass_background">#EFF3FA</color>
+    <color name="glass_surface">#E3EAF6</color>
+    <color name="glass_on_surface">#182334</color>
+    <color name="glass_muted">#44546B</color>
+    <color name="xiaomi_primary">#A94600</color>
+    <color name="xiaomi_on_primary">#FFFFFF</color>
+    <color name="xiaomi_primary_container">#FFE0CB</color>
+    <color name="xiaomi_on_primary_container">#542100</color>
+    <color name="xiaomi_background">#F7F6F3</color>
+    <color name="xiaomi_surface">#FFFFFF</color>
+    <color name="xiaomi_on_surface">#24221F</color>
+    <color name="xiaomi_muted">#5A554E</color>
+</resources>

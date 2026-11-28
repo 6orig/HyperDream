@@ -11,7 +11,7 @@ import java.util.zip.ZipFile;
 /** Read-only ZIP metadata checks, not a native loader, ELF parser, or compatibility certificate. */
 final class NativeLibraryProbe {
     private static final String[] ABIS = {"arm64-v8a", "armeabi-v7a", "x86_64", "x86"};
-    private static final String[] LIBRARIES = {"libapp.so", "libflutter.so", "libhyper_os_flutter.so"};
+    private static final String[] LIBRARIES = {"libapp.so", "libapp_launcher.so", "libflutter.so", "libhyper_os_flutter.so"};
 
     static final class Result {
         final boolean appLibrary;
@@ -54,8 +54,8 @@ final class NativeLibraryProbe {
                         if (entry == null || entry.isDirectory()) {
                             continue;
                         }
-                        app |= "libapp.so".equals(library);
-                        engine |= !"libapp.so".equals(library);
+                        app |= "libapp.so".equals(library) || "libapp_launcher.so".equals(library);
+                        engine |= "libflutter.so".equals(library) || "libhyper_os_flutter.so".equals(library);
                         if (evidence.size() < 12) {
                             evidence.add(path + " (bytes=" + entry.getSize()
                                     + ", ZIP CRC32=" + Long.toHexString(entry.getCrc()) + ")");

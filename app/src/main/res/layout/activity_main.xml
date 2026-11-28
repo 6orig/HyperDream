@@ -10,7 +10,7 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:clipToPadding="false"
-        android:paddingBottom="108dp"
+        android:paddingBottom="120dp"
         android:fillViewport="true">
 
         <LinearLayout
@@ -30,6 +30,7 @@
                 android:paddingBottom="16dp">
 
                 <ImageView
+                    android:id="@+id/studio_logo"
                     android:layout_width="56dp"
                     android:layout_height="56dp"
                     android:layout_marginEnd="14dp"
@@ -37,7 +38,7 @@
                     android:importantForAccessibility="no"
                     android:background="@drawable/logo_frame"
                     android:clipToOutline="true"
-                    android:src="@drawable/ic_launcher" />
+                    android:src="@mipmap/ic_launcher" />
 
                 <LinearLayout
                     android:layout_width="0dp"
@@ -89,7 +90,13 @@
     <io.github.hyperdream.module.StudioNavigationView
         android:id="@+id/studio_navigation"
         android:layout_width="match_parent"
-        android:layout_height="80dp"
+        android:layout_height="76dp"
+        android:layout_marginHorizontal="16dp"
+        android:layout_marginBottom="12dp"
+        android:elevation="8dp"
+        app:itemIconSize="24dp"
+        app:itemTextAppearanceActive="@style/StudioNavLabel"
+        app:itemTextAppearanceInactive="@style/StudioNavLabel"
         android:layout_gravity="bottom|center_horizontal"
         android:background="?attr/colorSurfaceContainer"
         app:menu="@menu/studio_navigation"

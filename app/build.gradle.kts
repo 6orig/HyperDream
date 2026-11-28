@@ -11,8 +11,8 @@ android {
         applicationId = "io.github.hyperdream.module"
         minSdk = 31
         targetSdk = 35
-        versionCode = 14
-        versionName = "1.2.1-probe"
+        versionCode = 15
+        versionName = "1.3-probe"
         val revision = providers.environmentVariable("GITHUB_SHA").map { it.take(8) }.getOrElse("local")
         buildConfigField("String", "BUILD_ID", "\"$revision\"")
         ndk { abiFilters += "arm64-v8a" }
@@ -20,6 +20,8 @@ android {
             cmake { arguments += listOf("-DHD_BUILD=${revision}", "-DANDROID_STL=c++_static") }
         }
     }
+
+    sourceSets.getByName("main").assets.srcDir(rootProject.file("native-runtime"))
 
     ndkVersion = "27.2.12479018"
     externalNativeBuild {

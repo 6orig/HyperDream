@@ -43,6 +43,12 @@ public final class MainActivity extends AppCompatActivity {
     private boolean diagnosticsExpanded;
     private android.view.ViewTreeObserver.OnPreDrawListener pendingScrollRestore;
     private LinearLayout cardStack;
+    private int pendingExport;
+    private final androidx.activity.result.ActivityResultLauncher<String> exportDocument =
+            registerForActivityResult(new androidx.activity.result.contract.ActivityResultContracts.CreateDocument("application/zip"), uri -> {
+                int kind = pendingExport; pendingExport = 0;
+                if (uri != null && kind != 0) exportSupport(uri, kind == 1);
+            });
     private boolean binding;
     private final Runnable entrance = this::animateEntrance;
     private final Runnable restartStateChanged = () -> runOnUiThread(() -> {
@@ -51,7 +57,9 @@ public final class MainActivity extends AppCompatActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
-        DynamicColors.applyToActivityIfAvailable(this);
+        String selectedTheme = StudioThemes.read(this);
+        setTheme(StudioThemes.style(selectedTheme));
+        if (StudioThemes.MATERIAL.equals(selectedTheme)) { DynamicColors.applyToActivityIfAvailable(this); }
         super.onCreate(savedInstanceState);
         getWindow().setDecorFitsSystemWindows(false);
         setContentView(R.layout.activity_main);
@@ -64,6 +72,7 @@ public final class MainActivity extends AppCompatActivity {
         });
         root.requestApplyInsets();
         if (savedInstanceState != null) {
+            pendingExport = savedInstanceState.getInt("pending_export", 0);
             int[] restoredScrolls = savedInstanceState.getIntArray("page_scrolls");
             if (restoredScrolls != null && restoredScrolls.length == StudioNavigationView.TAB_COUNT) {
                 pageScrolls = restoredScrolls;
@@ -135,6 +144,8 @@ public final class MainActivity extends AppCompatActivity {
         navigation = findViewById(R.id.studio_navigation);
         // Root applies system-bar insets once; do not add a second navigation inset.
         androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(navigation, (view, insets) -> insets);
+        navigation.configureSurface(findViewById(R.id.studio_scroll));
+        findViewById(R.id.studio_scroll).setOnScrollChangeListener((v, x, y, oldX, oldY) -> navigation.refreshBackdrop());
         navigation.setOnTabSelectedListener(tab -> showPage(tab, true));
         int initialTab = savedInstanceState == null ? StudioNavigationView.HOME
                 : savedInstanceState.getInt("studio_tab", StudioNavigationView.HOME);
@@ -169,6 +180,17 @@ public final class MainActivity extends AppCompatActivity {
                             + "\n\n" + HookReports.describe(this)));
             Toast.makeText(this, R.string.diagnostics_copied, Toast.LENGTH_SHORT).show();
         };
+        ((TextView) findViewById(R.id.theme_summary)).setText(getString(R.string.themes_current,
+                StudioThemes.name(this, selectedTheme)));
+        findViewById(R.id.choose_theme).setOnClickListener(view -> showThemeChoices());
+        findViewById(R.id.export_probe).setOnClickListener(view -> showExportConsent(true));
+        findViewById(R.id.export_launcher).setOnClickListener(view -> showExportConsent(false));
+        CompoundButton opaqueGlass = findViewById(R.id.opaque_glass);
+        opaqueGlass.setChecked(StudioThemes.opaque(this));
+        opaqueGlass.setOnCheckedChangeListener((button, checked) -> {
+            StudioThemes.opaque(this, checked);
+            if (StudioThemes.GLASS.equals(StudioThemes.read(this))) recreate();
+        });
         findViewById(R.id.hook_report_button).setOnClickListener(view -> showHookReportOptions());
         findViewById(R.id.copy_diagnostics).setOnClickListener(copyDiagnostics);
         findViewById(R.id.copy_hook_diagnostics).setOnClickListener(copyDiagnostics);
@@ -179,6 +201,64 @@ public final class MainActivity extends AppCompatActivity {
         if (savedInstanceState == null) {
             cardStack.post(entrance);
         }
+    }
+
+    private void showExportConsent(boolean probe) {
+        if (pendingExport != 0) return;
+        new MaterialAlertDialogBuilder(this)
+                .setTitle(probe ? R.string.export_probe : R.string.export_launcher)
+                .setMessage(probe ? R.string.export_probe_consent : R.string.export_consent)
+                .setNegativeButton(android.R.string.cancel, null)
+                .setPositiveButton(R.string.export_save, (dialog, which) -> {
+                    pendingExport = probe ? 1 : 2;
+                    try { exportDocument.launch(probe ? "HyperDream-NativeProbe-" + BuildConfig.BUILD_ID + ".zip"
+                            : "HyperDream-launcher-libraries.zip"); }
+                    catch (android.content.ActivityNotFoundException unavailable) {
+                        pendingExport = 0;
+                        Toast.makeText(this, R.string.export_picker_missing, Toast.LENGTH_LONG).show();
+                    }
+                }).show();
+    }
+
+    private void exportSupport(android.net.Uri uri, boolean probe) {
+        findViewById(R.id.export_probe).setEnabled(false);
+        findViewById(R.id.export_launcher).setEnabled(false);
+        Toast.makeText(this, R.string.export_working, Toast.LENGTH_SHORT).show();
+        android.content.Context application = getApplicationContext();
+        restartWorker.execute(() -> {
+            String failure = null;
+            try { SupportExporter.export(application, uri, probe); }
+            catch (java.io.IOException | android.content.pm.PackageManager.NameNotFoundException | RuntimeException error) {
+                failure = error.getClass().getSimpleName();
+                try { android.provider.DocumentsContract.deleteDocument(application.getContentResolver(), uri); }
+                catch (java.io.IOException | RuntimeException ignored) { /* Provider may not support deletion. */ }
+            }
+            final String result = failure;
+            runOnUiThread(() -> {
+                if (isFinishing() || isDestroyed()) return;
+                findViewById(R.id.export_probe).setEnabled(true);
+                findViewById(R.id.export_launcher).setEnabled(true);
+                Toast.makeText(this, result == null ? getString(R.string.export_done)
+                        : getString(R.string.export_failed, result), Toast.LENGTH_LONG).show();
+            });
+        });
+    }
+
+    private void showThemeChoices() {
+        final int[] choice = {StudioThemes.chosen(this) ? StudioThemes.index(StudioThemes.read(this)) : -1};
+        AlertDialog dialog = new MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.themes_heading)
+                .setSingleChoiceItems(R.array.studio_theme_choices, choice[0], (popup, which) -> {
+                    choice[0] = which;
+                    ((AlertDialog) popup).getButton(android.content.DialogInterface.BUTTON_POSITIVE).setEnabled(true);
+                })
+                .setNegativeButton(android.R.string.cancel, null)
+                .setPositiveButton(R.string.themes_apply, (popup, which) -> {
+                    if (choice[0] >= 0) { StudioThemes.select(this, StudioThemes.IDS[choice[0]]); recreate(); }
+                }).create();
+        dialog.setOnShowListener(popup -> dialog.getButton(android.content.DialogInterface.BUTTON_POSITIVE)
+                .setEnabled(choice[0] >= 0));
+        dialog.show();
     }
 
     private void showHookReportOptions() {
@@ -243,6 +323,7 @@ public final class MainActivity extends AppCompatActivity {
 
     @Override
     protected void onSaveInstanceState(Bundle state) {
+        state.putInt("pending_export", pendingExport);
         state.putInt("studio_tab", navigation.getSelectedTab());
         state.putInt("nav_tab_count", StudioNavigationView.TAB_COUNT);
         if (activeTab >= 0) { pageScrolls[activeTab] = findViewById(R.id.studio_scroll).getScrollY(); }
@@ -255,6 +336,7 @@ public final class MainActivity extends AppCompatActivity {
         android.widget.ScrollView scroll = findViewById(R.id.studio_scroll);
         if (activeTab >= 0 && activeTab != tab) { pageScrolls[activeTab] = scroll.getScrollY(); }
         activeTab = tab;
+        if (navigation != null) { navigation.refreshBackdrop(); navigation.postDelayed(navigation::refreshBackdrop, 400); }
         ((TextView) findViewById(R.id.studio_heading)).setText(tab == StudioNavigationView.ANIMATOR
                 ? R.string.animator_hero : tab == StudioNavigationView.FINGERPRINTS ? R.string.fingerprint_hero
                 : tab == StudioNavigationView.DEVICE ? R.string.device_hero : R.string.glass_hero);

@@ -26,7 +26,12 @@
 
             </LinearLayout>
 
-    <TextView style="@style/StudioTitle" android:text="@string/systemui_heading" />
+    <TextView style="@style/StudioTitle" android:text="@string/themes_heading" />
+    <TextView android:id="@+id/theme_summary" style="@style/StudioBody" />
+    <com.google.android.material.button.MaterialButton android:id="@+id/choose_theme" style="@style/StudioButton" android:text="@string/themes_choose" />
+    <com.google.android.material.materialswitch.MaterialSwitch android:id="@+id/opaque_glass" style="@style/StudioSwitch" android:text="@string/themes_opaque" />
+    <TextView style="@style/StudioBody" android:text="@string/themes_scope" />
+    <TextView style="@style/StudioTitle" android:layout_marginTop="24dp" android:text="@string/systemui_heading" />
     <TextView style="@style/StudioBody" android:text="@string/systemui_explanation" />
     <com.google.android.material.button.MaterialButton android:id="@+id/restart_systemui" style="@style/StudioButton" android:text="@string/restart_systemui" />
     <TextView android:id="@+id/systemui_restart_status" style="@style/StudioBody" android:text="@string/systemui_idle" android:accessibilityLiveRegion="polite" />
@@ -47,6 +52,9 @@
         android:text="@string/runtime_pending" />
     <TextView style="@style/StudioTitle" android:layout_marginTop="24dp" android:text="@string/native_probe_heading" />
     <TextView style="@style/StudioBody" android:text="@string/native_probe_details" />
+    <com.google.android.material.button.MaterialButton android:id="@+id/export_probe" style="@style/StudioButton" android:text="@string/export_probe" />
+    <com.google.android.material.button.MaterialButton android:id="@+id/export_launcher" style="@style/StudioButton" android:text="@string/export_launcher" />
+    <TextView style="@style/StudioBody" android:text="@string/export_explanation" />
     <com.google.android.material.button.MaterialButton android:id="@+id/hook_report_button" style="@style/StudioButton" android:text="@string/hook_report_title" />
     <com.google.android.material.button.MaterialButton android:id="@+id/copy_diagnostics" style="@style/StudioButton" android:text="@string/copy_diagnostics" />
     <TextView style="@style/StudioBody" android:layout_marginTop="20dp" android:text="@string/safety_notice" android:textColor="?attr/colorError" />

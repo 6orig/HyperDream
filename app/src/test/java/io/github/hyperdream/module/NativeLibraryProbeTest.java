@@ -56,6 +56,14 @@ public final class NativeLibraryProbeTest {
     }
 
     @Test
+    public void recognizesSeparateLauncherAotLibraryWithoutCallingItAnEngine() throws Exception {
+        NativeLibraryProbe.Result result = NativeLibraryProbe.inspect(new File[]{apk("lib/arm64-v8a/libapp_launcher.so")});
+        assertTrue(result.appLibrary);
+        assertFalse(result.engineLibrary);
+        assertTrue(result.evidence.get(0).contains("libapp_launcher.so"));
+    }
+
+    @Test
     public void excessiveSplitInputIsBoundedAndReportedIncomplete() {
         NativeLibraryProbe.Result result = NativeLibraryProbe.inspect(new File[33]);
         assertFalse(result.complete);

@@ -25,7 +25,8 @@ std::atomic<bool> entered{false};
 int image(dl_phdr_info* info, size_t, void*) {
     const char* name = hyperdream::target_image(info->dlpi_name);
     if (!name) return 0;
-    const unsigned bit = !std::strcmp(name, "libapp.so") ? 1u : 2u;
+    const unsigned bit = !std::strcmp(name, "libapp.so") ? 1u
+        : !std::strcmp(name, "libapp_launcher.so") ? 4u : 2u;
     if (seen.fetch_or(bit) & bit) return 0;
     char id[129] = "unavailable";
     // Only read a PT_NOTE wholly inside a readable PT_LOAD. No raw address scanning.

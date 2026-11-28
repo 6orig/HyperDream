@@ -9,6 +9,8 @@ int main() {
     assert(!launcher("other", "com.miui.home"));
     assert(target_image("/data/app/launcher/lib/arm64/libapp.so"));
     assert(target_image("libhyper_os_flutter.so"));
+    assert(target_image("/product/app/lib/arm64/libapp_launcher.so"));
+    assert(!target_image("libapp_launcher.so.bak"));
     assert(!target_image("libapp.so.fake")); assert(!target_image(nullptr));
     char out[129] = {};
     const unsigned char valid[] = {4,0,0,0,4,0,0,0,3,0,0,0,'G','N','U',0,0xde,0xad,0xbe,0xef};
