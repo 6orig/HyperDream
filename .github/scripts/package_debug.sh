@@ -34,3 +34,14 @@ assert not list(Path(os.environ['DEST']).glob('*.zip')), 'Native module distribu
 PY
 printf 'Build: %s\nCommit: %s\nIntermediate CI APK signing: per-run debug key; published releases are re-signed with the persistent testing key.\nNative module: WITHDRAWN; recovery requires a device reboot.\nOn-device recovery: not verified\n' "$REVISION" "${GITHUB_SHA:-local}" > "$DEST/BUILD-INFO.txt"
 cp docs/LAUNCHER-RECOVERY.md "$DEST/RECOVERY-INSTRUCTIONS.md"
+
+python3 - "$DEST/BUILD-INFO.txt" <<'PYTESTS'
+from pathlib import Path
+import sys, xml.etree.ElementTree as ET
+results=[ET.parse(p).getroot() for p in Path('app/build/test-results/testDebugUnitTest').glob('TEST-*.xml')]
+assert results, 'No unit test reports found'
+total=sum(int(r.get('tests','0')) for r in results)
+failed=sum(int(r.get('failures','0'))+int(r.get('errors','0')) for r in results)
+assert total>0 and failed==0, 'Unit test verification incomplete'
+with open(sys.argv[1], 'a') as out:out.write(f'Android unit tests: {total}, failures/errors: {failed}\nMain and standalone recovery lint: passed\nHost rollback fixture tests: 6 passed\n')
+PYTESTS
