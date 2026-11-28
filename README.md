@@ -1,8 +1,6 @@
-> **1.3-probe:** the new icon now also appears inside the app. Navigation is a compact floating capsule. **Device → Themes** offers Material You, ColorOS-inspired, Liquid Glass-inspired and Xiaomi-inspired appearances, applied only after you choose and confirm; existing Material You stays unchanged by default. All support light/dark mode. Glass navigation uses a fresh downsampled/blurred scroll backdrop, tint, edge highlights and touch lighting, with a Reduce Transparency option—not Apple’s proprietary lensing renderer. **Device → Export launcher libraries** copies the named arm64 APK libraries (including `libapp_launcher.so`) and SHA-256 metadata to a user-chosen ZIP, without root or uploading. **Save native probe ZIP** removes the need to extract the inner installation ZIP on a computer; installing/enabling it is still manual. Native animation timing remains unimplemented.
+> **1.4-native-test: first opt-in native duration hook.** An independently analysed user library now provides a named Rust duration updater target. The separate root module can detour it and multiply its freshly computed ratio, but **only after both complete immutable segment hashes match one exact image**. Disabled by default. No phone success is claimed; curves/springs remain native-unsupported. Install APK + updated native module, reboot, enable/select duration in Animator, explicitly **Device → Apply native duration**, then restart Home and collect **Hook report**. Have a root-module recovery method first. [Requirements/testing/recovery](docs/NATIVE-TESTING.md) · [Binary identity and analysis](docs/NATIVE-DURATION-PROFILE.md). Private user binaries are not redistributed.
 
-> **1.2.1-probe icon update:** flat Material-style adaptive H/spark icon, with an Android 13+ monochrome layer for wallpaper-themed icons on supporting launchers. Enable themed icons in your launcher to use wallpaper colors; otherwise the icon uses lavender tones. The supplied original artwork stays in the app header. Hook functionality is unchanged.
-
-> **1.2-probe native test:** adds an independently installable Zygisk Next HYOS Runtime observer ZIP and **Device → Hook report** with explicit root collection, review, Copy and Share. **It does not change native launcher animation timing yet.** Install both the APK and inner native probe ZIP for this diagnostic test. Read [native testing, requirements and recovery](docs/NATIVE-TESTING.md) before installing. Removing the APK does not remove the root module.
+> Themes, floating navigation and support exports from 1.3 are retained. Sections below describe earlier milestones, not additional verified device support.
 
 <div align="center">
 
@@ -45,8 +43,8 @@ The following are goals, **not currently working features**. Scope may change as
 | Target system | Xiaomi HyperOS 4 |
 | Supported devices | Not yet established |
 | Supported system / launcher builds | Not yet established |
-| Module framework | LSPosed, using the classic Xposed API 82 |
-| Runtime requirements | A rooted test device with a compatible, working LSPosed installation |
+| Module framework | Classic LSPosed for Java features; separate Zygisk Next API v4 / HYOS API v1 module + companion for the exact-image native duration test |
+| Runtime requirements | Rooted test device; see the native testing guide for separate native-module/companion requirements |
 | Installation package | Build a debug APK from source; no published release yet |
 
 HyperOS 4 is the intended target, not a claim of verified support. Compatibility must be tested against specific devices, firmware, and launcher versions. Support for earlier HyperOS versions is not currently promised.

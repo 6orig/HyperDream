@@ -26,7 +26,7 @@ source, dest = os.environ['SOURCE'], Path(os.environ['DEST'])
 name = f"HyperDream-NativeProbe-{os.environ['VERSION']}-{os.environ['REVISION']}.zip"
 with zipfile.ZipFile(source) as apk:
     payload = apk.read('lib/arm64-v8a/libhyperdream_runtime.so')
-    for template in ('module.prop', 'customize.sh', 'zn_modules.txt', 'skip_mount'):
+    for template in ('module.prop', 'customize.sh', 'zn_modules.txt', 'skip_mount', 'duration.conf'):
         assert apk.read('assets/' + template) == Path('native-runtime', template).read_bytes(), 'Missing/mismatched in-app probe template'
 assert payload[:4] == b'\x7fELF', 'Missing native ELF payload'
 assert int.from_bytes(payload[18:20], 'little') == 183, 'Payload is not AArch64'
@@ -42,8 +42,9 @@ print(f'Packaged native observer: {name}')
 PY
 NDK="$SDK_ROOT/ndk/27.2.12479018/toolchains/llvm/prebuilt/linux-x86_64/bin"
 unzip -p "$SOURCE" lib/arm64-v8a/libhyperdream_runtime.so > "$DEST/native-verification.so"
-"$NDK/llvm-readelf" --dyn-syms "$DEST/native-verification.so" > "$DEST/NATIVE-SYMBOLS.txt"
+"$NDK/llvm-readelf" --wide --dyn-syms "$DEST/native-verification.so" > "$DEST/NATIVE-SYMBOLS.txt"
 grep -q ' zn_module$' "$DEST/NATIVE-SYMBOLS.txt"
+grep -q ' zn_companion_module$' "$DEST/NATIVE-SYMBOLS.txt"
 "$NDK/llvm-readelf" -l "$DEST/native-verification.so" > "$DEST/NATIVE-SEGMENTS.txt"
 rm "$DEST/native-verification.so"
 (cd "$DEST" && sha256sum HyperDream-NativeProbe-*.zip >> SHA256SUMS.txt)

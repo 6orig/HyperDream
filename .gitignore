@@ -19,3 +19,6 @@ __pycache__/
 
 # Temporary research and tooling
 .cache/
+
+# Private device binaries downloaded for local analysis
+/google_drive/

@@ -1,56 +1,59 @@
-> **1.3-probe shortcuts:** Device → **Save native probe ZIP** saves the same probe ZIP through Android’s file picker (manual root-manager installation + reboot still required). **Export launcher libraries** copies the named APK arm64 libraries, including `libapp_launcher.so`, plus SHA-256/version metadata to a chosen ZIP without root or uploading. The engine outside the APK is not included. Native observation now recognizes `libapp_launcher.so` as well. Themes do not change hook support.
+# HyperDream 1.4-native-test: first opt-in native duration hook
 
-# HyperDream 1.2-probe: native Runtime diagnostic test
+**Not a guaranteed fix.** This version implements a real native updater detour for **one exactly identified Rust library**, rather than only observing loading. It has not been tested on a phone. Registration, function execution, field modification and visible transitions are different milestones.
 
-## What this build does (and does not do)
+## What changed
 
-This is a **native loading / library observer test**, not a working native animation customization release. Existing Java controls and local previews are retained. Native duration, curve and spring replacement are **not implemented**. There is no validated launcher animation ABI/profile yet. We do not guess offsets or Dart calling conventions.
+Two user-provided ARM64 ELF libraries were downloaded privately for static analysis. Their embedded `.gnu_debugdata` contained named symbols. The Rust library exposes a local `TransitionAnimDurationHelper::update_anim_duration_ratio` routine; the FRB getter reads its float field and Dart `getAnimDurationRatio` / `FolmeSpringRegistry.getAnimDurationRatioCached` consume that API. See [analysis, identity and limits](NATIVE-DURATION-PROFILE.md).
 
-The separate root-manager ZIP registers a Zygisk Next API v4 module for `/system_ext/bin/hyos_spawner`. It registers HYOS Runtime API v1 and admits only **both package and main process `com.miui.home`**. Only after launcher specialization does it install a pass-through observer on the standard `android_dlopen_ext` and `dlopen` entries (reported separately). It never hooks the shared spawner's loader. The observer calls the corresponding original loader exactly once with unchanged arguments, preserves its result and errno, then reports only `libapp.so` / `libapp_launcher.so` / `libhyper_os_flutter.so` identities. It also inventories libraries already mapped at specialization. No global clock scaling, launcher code patching, persistent launcher file modification, threads, JNI or guessed addresses are used.
+The hook calls the original updater **exactly once**, then multiplies the freshly calculated native ratio by the explicitly selected factor (0.5, 0.75, 1.0, 1.5). Zero stays zero; invalid/non-finite/out-of-range native values are not changed. It does not write Android's animation settings, change clocks, modify launcher APKs, patch Dart calling conventions, replace curves/springs, or claim every app/window transition uses this ratio. The function is admitted only after the two complete immutable PT_LOAD segment SHA-256 values, geometry/permissions and entry fingerprint match. Different images or pre-existing code patches fail closed.
 
-Observing a library load is a real native observer hook, **not an animation hook**. Runtime library identity helps select a future exact-build resolver, but does not identify the animation functions by itself. A later step still needs matching binary/source analysis and a validated resolver before duration can be changed. A loader path that bypasses both public loader entries may not be observed; missing images are inconclusive.
+The module is still independently installed through your root manager. **APK alone is insufficient.** Exact launcher package/main-process guards precede any observer/duration detour; the shared spawner is never patched by this module. The two pass-through loader observers discover native images. Config is read via a declared Zygisk Next companion, not JNI or readable world-writable settings files.
 
-## Prerequisites
+## Requirements and safety
 
-- Owner user (user 0), arm64 device, native HyperOS Runtime (`hyos_spawner`).
-- Zygisk Next exposing **module API v4 and HYOS Runtime API v1**. Regular Magisk Zygisk alone is not this API. A version string is not proof of API support.
-- Root manager supporting standard module ZIPs and Zygisk Next module discovery.
-- Existing HyperDream Java hooks still use LSPosed; the probe ZIP is a separate native loading path and does not require adding System Framework or System UI to scope.
-- Working recovery/root-manager disable mechanism. This remains unverified native code on your device and may crash the launcher. Back up first; do not test without a way to disable root modules if Home is unavailable.
+- Owner user 0, arm64 device with `/system_ext/bin/hyos_spawner`.
+- Zygisk Next supporting **module API v4, HYOS API v1 and companion connections**. Standard Magisk Zygisk alone is not sufficient. A version label is not API verification.
+- Root manager supporting the Zygisk Next manifest and ordinary module ZIPs.
+- The **exact analysed `libapp_launcher.so` image**; no launcher-version-wide compatibility assumption. Input size 16,249,232 bytes, file SHA-256 `df847e90cb030800d33c0a974ec23a721883ec682844194bccc2f3b9631269b0` (ZIP CRC diagnostic `92c615de`).
+- Working root-module disable / recovery access. **Do not enable if you cannot recover when Home is unavailable.** Native detours may crash the launcher even when identity checks pass.
+- Java-only HyperDream features still use LSPosed. This native module does not require additional System Framework/System UI scope.
 
-## Install and test
+## Install and test (duration only)
 
-1. Download/extract the GitHub Actions distribution archive. It contains **two installables**: the debug-signed `HyperDream-1.2-probe-…apk` and `HyperDream-NativeProbe-1.2-probe-…zip`.
-2. Update the APK normally. If Android rejects a different debug signing key, back up settings before considering uninstall/reinstall; do not silently wipe the app.
-3. Install the **inner NativeProbe ZIP** in your root manager. Do not install the outer Actions archive, and do not flash either ZIP in recovery. Review installer warnings.
-4. Reboot so Zygisk Next loads the module. No new LSPosed scope is needed for the native probe.
-5. Open and close a few apps, then open **HyperDream → Device → Hook report → Collect with root**. Allow the root request. Collection runs off the UI thread with a 30-second timeout and does not restart anything.
-6. Review and **Copy** or **Share report**. Send the complete text, including absent/failed stages. Without root still gives the Java history, version information and APK library inspection, but cannot retrieve native logs.
-7. Do not expect duration/curve sliders to change the native launcher in this build.
+1. Install the **1.4-native-test APK**. Existing app themes/navigation/settings are retained.
+2. In Device, **Save native module ZIP**, or extract the inner `HyperDream-NativeProbe-1.4-native-test-…zip` from the Actions distribution.
+3. Install/update that inner ZIP through the root manager. Do not install the outer Actions archive or flash either ZIP in recovery. The module appears as **HyperDream Native Duration Test**, ID `hyperdream_runtime` (same ID as the old observer). Reboot.
+4. In **Animator**, enable duration and choose **1.5×** for an easily distinguishable first test. Curves, delay scaling and spring controls do not configure the native duration hook.
+5. In **Device → Apply native duration**, review the exact enabled/factor snapshot and confirm the root request. This writes only this module's fixed configuration file. It does **not** install the module, reload a live hook, restart Home or certify success.
+6. Use the separate confirmed **Restart launcher** action, or reboot. Native config is sampled on the next launcher specialization, before hook installation. App toggles alone do not update an existing process.
+7. Open/close apps, enter/exit recents, then **Device → Hook report → Collect with root → Copy/Share**. Compare the current APK/native build and launcher PID; share complete stages, including mismatch/failure messages. No automatic upload.
+8. To disable the duration detour, turn duration off in Animator, **Apply native duration**, then restart the launcher. 1.0× also deliberately installs no duration detour. Loader observation remains until the root module is disabled and the device rebooted.
 
-## Reading the report
+## Reports: do not conflate milestones
 
-Every native log line includes the payload's Git revision, PID, a stage and `animation_applied=0`. Compare the build with the APK identity and PID with `CURRENT_LAUNCHER_PIDS`. Logs are bounded historical evidence, not an authenticated liveness or success attestation. Collection is limited to the `HyperDreamNative` tag (160 lines, 32 KiB), bounded module status, launcher PIDs, and current target-library mapping presence flags (not addresses or full map paths). It does **not** collect full logcat, accounts, serials, screenshots or application content; sharing is explicit and never automatic.
+- `RUNTIME_REGISTRATION result=0`: runtime callback accepted, not launcher execution.
+- `LAUNCHER_SPECIALIZED`: exact package/process guard passed.
+- `DURATION_CONFIG enabled=… scale=…`: companion returned its validated snapshot; scales are in permille (1500 = 1.5×).
+- `DURATION_CONFIG_UNAVAILABLE` / `_REJECTED`: no opt-in duration hook; defaults off. Check module update, root config action and companion support.
+- `OBSERVER_INSTALLED`: public loader observer only, not the duration detour.
+- `IMAGE_SEEN`: native ELF appeared. Rust library has no GNU build ID, so `unavailable` is expected there; its SHA-256 checks are separate.
+- `DURATION_DISABLED`: disabled or factor 1.0; no duration detour attempted.
+- `DURATION_PROFILE_MISMATCH reason=SEGMENTS/IMMUTABLE_HASHES/PROLOGUE`: **no duration detour installed**. Need the actual loaded library/build; do not bypass this gate. Other modules patching this image can also cause a mismatch.
+- `DURATION_HOOK_INSTALLED`: backend accepted the native detour; no invocation/effect yet established.
+- `DURATION_UPDATE_OBSERVED`: original updater executed; no value change established (e.g. native zero remains zero).
+- `DURATION_RATIO_APPLIED original=… result=…`: original updater executed and the ratio field was changed. **Still not a visible transition success claim**; `visual_verified=0` requires your phone observation. First eight updater observations per process are logged.
+- `DURATION_VALUE_REJECTED`: native ratio outside the analysed safe range; untouched.
+- `NOT_INSTALLED`, disabled markers, old builds, missing/rotated logs and failed root reads remain distinct. Files on disk do not prove they are active in the current process. No automatic success inference from historical text.
 
-- `RUNTIME_REGISTRATION result=0`: API accepted the callback in the spawner; not launcher execution.
-- `LAUNCHER_SPECIALIZED`: exact launcher package/process callback reached.
-- `OBSERVER_INSTALLED`: pass-through loader observer installed, **not animation applied**.
-- `OBSERVER_FAILED` / `OBSERVER_UNAVAILABLE`: observer could not install. Report the result.
-- `IMAGE_SEEN`: target ELF appeared, with bounded GNU build ID if available. No base addresses or full library paths are logged. `unavailable` is not a guessed identity.
-- `mapped_libapp` / `mapped_launcher` / `mapped_engine`: current mappings in an exact-name validated launcher process. Presence is independent evidence only, not proof the observer ran.
-- `NOT_INSTALLED`: module directory absent. Installed files / disabled markers are not proof of what is loaded in the current process; changes require reboot.
-- No lines: could be root denial, unsupported API, disabled module, log rotation, tag filtering or failed injection. Do not infer a working hook or definitive failure.
+A hook installed after an already initialized helper may wait for its next legitimate update; no unsafe forced call from the loader callback is made. Restart/reboot after configuration is therefore part of the test. Even a changed ratio might not affect a given transition if the ROM caches/bypasses it.
 
-## Recovery / uninstall
+## Recovery and separate installation
 
-Disable **HyperDream Native Runtime Probe** in the root manager and reboot. If Home is unavailable, use another reachable app/ADB or the root manager's documented safe mode/recovery mechanism. If authorized recovery shell access is available, create `/data/adb/modules/hyperdream_runtime/disable` and reboot. Removing the APK alone does **not** remove the separately installed root module. Do not disable unrelated framework modules as a first step.
+Disable **HyperDream Native Duration Test** in your root manager and reboot. If Home is unavailable, use ADB/another reachable app or your root manager's documented safe mode/recovery mechanism. An authorized recovery shell can create `/data/adb/modules/hyperdream_runtime/disable` before rebooting. **Uninstalling the APK does not remove the root module.** Module update installs default-disabled config; configure explicitly again after an update.
 
-## Provenance / validation
+## Export/privacy and validation
 
-The probe is an independent implementation of the public ABI described by:
-- https://github.com/Dr-TSNG/ZygiskNext/blob/main/docs/hyos_runtime.md
-- https://github.com/Dr-TSNG/ZygiskNext/blob/main/zygisk_next_api.h
+Device → Export launcher libraries copies only named arm64 libraries from installed APKs with SHA-256/version metadata to a document you choose. No private app data, process memory or system runtime outside APKs is collected. Inputs from Drive remain private, ignored by Git, not included in the APK/root ZIP or CI artifacts, and were never executed natively.
 
-No HyperLight implementation is included. No source copied from HyperLight, KeiHome or Zygisk Next implementations. The minimal ABI declarations preserve the documented v4 function-pointer order, including unused slots.
-
-Host tests cover exact process/library guards and malformed/truncated ELF notes with ASan/UBSan. CI compiles arm64 using pinned NDK/CMake, checks the `zn_module` export, assembles and signs the APK, packages the root module and runs Android tests/lint. These checks do **not** establish device compatibility, Zygisk delivery, SELinux behavior, launcher stability or animation effects.
+Native host ASan/UBSan tests cover SHA-256 standard/million-byte vectors, chunking, strict config parsing, safe ratio scaling and process/library guards. Local ARM64 emulation of the supplied updater (platform calls stubbed) verified x0=self, field offset 16, zero handling, clamp path, SP/x19 restoration. **Neither is a real detour/device test.** CI additionally compiles ARM64 and verifies `zn_module` + `zn_companion_module` exports, tests/lints Android UI and config command safety, signs the APK and packages/validates templates. Zygisk delivery, companion behavior, SELinux, inline-hook backend behavior, startup stability and visual changes remain unverified on physical hardware.

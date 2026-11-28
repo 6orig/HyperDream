@@ -52,6 +52,10 @@
         android:text="@string/runtime_pending" />
     <TextView style="@style/StudioTitle" android:layout_marginTop="24dp" android:text="@string/native_probe_heading" />
     <TextView style="@style/StudioBody" android:text="@string/native_probe_details" />
+    <TextView style="@style/StudioTitle" android:layout_marginTop="16dp" android:text="@string/native_duration_heading" />
+    <TextView style="@style/StudioBody" android:text="@string/native_duration_explanation" />
+    <com.google.android.material.button.MaterialButton android:id="@+id/apply_native_duration" style="@style/StudioButton" android:text="@string/native_duration_apply" />
+    <TextView android:id="@+id/native_duration_status" style="@style/StudioBody" android:text="@string/native_duration_idle" android:accessibilityLiveRegion="polite" />
     <com.google.android.material.button.MaterialButton android:id="@+id/export_probe" style="@style/StudioButton" android:text="@string/export_probe" />
     <com.google.android.material.button.MaterialButton android:id="@+id/export_launcher" style="@style/StudioButton" android:text="@string/export_launcher" />
     <TextView style="@style/StudioBody" android:text="@string/export_explanation" />

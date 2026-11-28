@@ -27,7 +27,7 @@ public final class NativeHookReportTest {
     @Test public void missingNativeEvidenceNeverBecomesApplied() {
         String report = NativeHookReport.assemble(RuntimeEnvironment.getApplication(),
                 "runtime unavailable", "Root denied");
-        assertTrue(report.contains("NOT IMPLEMENTED / NOT APPLIED"));
+        assertTrue(report.contains("EXPERIMENTAL / DEVICE EFFECT UNVERIFIED"));
         assertTrue(report.contains("Root denied"));
         assertTrue(report.contains("historical"));
         assertTrue(report.contains("Absence does not prove"));
@@ -38,8 +38,8 @@ public final class NativeHookReportTest {
     @Test public void nativeObserverDoesNotImplyAnimationHookSuccess() {
         String report = NativeHookReport.assemble(RuntimeEnvironment.getApplication(), "inspection",
                 "stage=OBSERVER_INSTALLED animation_applied=0");
-        assertTrue(report.contains("None means animation applied"));
-        assertTrue(report.contains("NOT IMPLEMENTED / NOT APPLIED"));
+        assertTrue(report.contains("Observer stages do not mean duration hook installed"));
+        assertTrue(report.contains("EXPERIMENTAL / DEVICE EFFECT UNVERIFIED"));
         assertTrue(report.contains("JAVA HOOK HISTORY (separate from native observer)"));
     }
 }

@@ -43,7 +43,7 @@
     <string name="feature_gestures_title">Gestures · Planned</string>
     <string name="feature_gestures_body">Home gesture behavior, swipe response, and navigation motion. System gesture ownership and safe hook points must be investigated.</string>
     <string name="feature_motion_title">Advanced animation · Planned</string>
-    <string name="feature_motion_body">A guarded Java spring-provider adapter is now in the Spring tab. Native transition support, custom curve editing, genie effects, and per-app profiles remain unimplemented.</string>
+    <string name="feature_motion_body">A guarded Java spring-provider adapter is in the Spring tab. Device also offers an opt-in, exact-image native duration test. Native curves, springs, genie effects and per-app profiles remain unimplemented.</string>
     <string name="feature_sharing_title">Layouts and sharing · Research needed</string>
     <string name="feature_sharing_body">Layout backup and restore, DIY-style placement, and share-panel customization are research areas, not promised features. Feasibility depends on HyperOS internals.</string>
     <string name="glass_disclaimer">Material You · wallpaper colors when available, with light and dark themes.
@@ -93,7 +93,7 @@ Independent project. Not affiliated with Xiaomi or Samsung.</string>
     <string name="startup_none">No authenticated Java startup report received. This cannot distinguish missing Java entry, failed IPC, or a HyperOS Runtime/native-only loading path. Selecting the launcher scope alone does not add native support.</string>
     <string name="startup_details">Java startup checkpoint: %1$s\nSettings-read attempt: %2$d / 6\nFailure class (if any): %3$s\nLauncher-loaded module: %4$s\nReported: %5$s\n%6$s\nINITIALIZED means the settings/install routine finished, not that an animation was changed. Check the separate spring outcome below.</string>
     <string name="startup_stale">Different module build. This startup checkpoint is stale.</string>
-    <string name="report_none">No launcher spring report received. Read the Java startup checkpoint above first. If that is also missing and LSPosed marks the launcher as HyperOS Runtime, Java entry may not run. Native animation hooks are not implemented. The separate native probe ZIP observes loading only; see Device → Hook report. Missing reports alone do not prove the cause.</string>
+    <string name="report_none">No launcher spring report received. Read the Java startup checkpoint above first. If that is also missing and LSPosed marks the launcher as HyperOS Runtime, Java entry may not run. The separate native duration test has its own module, configuration and report; Java report absence does not prove native failure.</string>
     <string name="report_disabled">Spring override was disabled at startup</string>
     <string name="report_unsupported">Java spring API missing or signature unsupported — spring overrides not installed</string>
     <string name="report_registered">Spring hook registered — inspect observed call count below; registration alone does not mean the transition uses it</string>
@@ -106,7 +106,7 @@ Independent project. Not affiliated with Xiaomi or Samsung.</string>
     <string name="report_observed">Spring provider was called, but no supported nonempty bundle has been replaced. See call counts, enum types, and outcomes below.</string>
     <string name="runtime_heading">Launcher runtime evidence</string>
     <string name="runtime_pending">Reading installed launcher ZIP metadata locally… No root or upload is needed.</string>
-    <string name="runtime_flutter_indicators">Flutter/native library indicators found. Animation customization still uses Java hooks only. The separate native probe ZIP observes HyperOS Runtime library loading but does not patch animations. A Java method can register but remain unused by native transitions. Library presence alone does not prove every transition is native.</string>
+    <string name="runtime_flutter_indicators">Flutter/native library indicators found. Java hooks can register but remain unused by native transitions. A separate, opt-in native duration test supports one exact libapp_launcher.so image only. Library presence alone does not prove hook compatibility or that every transition is native.</string>
     <string name="runtime_no_indicators">No complete Flutter library pair was found in the APK paths checked. This does not establish a Java-only runtime or hook compatibility.</string>
     <string name="runtime_no_evidence">No matching ZIP entries observed.</string>
     <string name="runtime_scan_complete">Base and accessible split APK paths checked. ZIP names/sizes/CRC32 are diagnostic metadata, not signature verification. No libraries were extracted, executed, or uploaded.</string>
@@ -121,14 +121,14 @@ Independent project. Not affiliated with Xiaomi or Samsung.</string>
     <string name="animator_caption">Preview a new rhythm. Keep the one that feels right.</string>
     <string name="device_hero">Your setup, clearly.</string>
     <string name="device_caption">Build details, launcher setup, and honest compatibility reports.</string>
-    <string name="experimental_short">Experimental · launcher support is unverified. Controls do not affect native-only transitions.</string>
+    <string name="experimental_short">Experimental · launcher compatibility and visible effects are unverified. The native duration test needs separate installation and explicit configuration.</string>
     <string name="show_diagnostics">Show compatibility details</string>
     <string name="hide_diagnostics">Hide compatibility details</string>
     <string name="expanded">Expanded</string>
     <string name="collapsed">Collapsed</string>
     <string name="autosave_hint">Changes save automatically on this device.</string>
     <string name="saved_locally">Saved on this device · launcher application unverified.</string>
-    <string name="animations_not_working">Warning: this section still does not work for launcher animations. Local previews work only inside HyperDream.</string>
+    <string name="animations_not_working">Warning: launcher effects are unverified. Previews are local. The opt-in native duration test requires the separate 1.4 module and Apply native duration in Device. Native curves and springs remain unsupported.</string>
     <string name="tab_fingerprints">Fingerprints</string>
     <string name="fingerprint_hero">A touch of character.</string>
     <string name="fingerprint_caption">Explore fingerprint-style effects in a local touch preview.</string>
@@ -155,10 +155,10 @@ Independent project. Not affiliated with Xiaomi or Samsung.</string>
     <string name="systemui_unavailable">System UI package is unavailable in this profile. No restart requested.</string>
     <string name="systemui_profile">Restart refused outside the owner profile. No restart requested.</string>
     <string name="systemui_failed">Restart was denied or a process/user safety check failed. No successful restart confirmed.</string>
-    <string name="native_probe_heading">Native Runtime test</string>
-    <string name="native_probe_details">Experimental observer only. Install the separate HyperDream Native Runtime Probe ZIP through your root manager, then reboot. Requires arm64 HyperOS Runtime and Zygisk Next API v4 / HYOS API v1. It reports library loading; native animation duration, curves and springs are NOT patched yet. Disable the probe in your root manager to remove it.</string>
+    <string name="native_probe_heading">Native Runtime test · 1.4</string>
+    <string name="native_probe_details">Install or update the separate HyperDream Native Duration Test ZIP through your root manager, then reboot. Requires arm64 HyperOS Runtime and Zygisk Next module API v4 / HYOS API v1, including companion support. Duration hooking is disabled by default and admits one exact Rust library image after hashing immutable segments. Curves and springs are not hooked natively. It may crash the launcher: have recovery access. Disable this root module and reboot to remove all its hooks.</string>
     <string name="hook_report_title">Hook report</string>
-    <string name="hook_report_consent">Generate a report to review, copy or share. Includes device/build versions, launcher library inspection and historical hook status. Root collection additionally reads only the HyperDream native log tag, probe module status, launcher PIDs and target-library mapping flags (no full map paths). It does not restart anything, change settings or upload automatically. Logs may contain older builds. Native animation changes are not implemented in this test build.</string>
+    <string name="hook_report_consent">Generate a report to review, copy or share. Includes device/build versions, launcher library inspection and historical hook status. Root collection additionally reads the HyperDream native log tag, module status, native duration configuration, launcher PIDs and target-library mapping flags (no full map paths). It does not restart anything, change settings or upload automatically. Logs may contain older builds. Installed hooks and ratio writes do not certify visible animation changes.</string>
     <string name="report_without_root">Without root</string>
     <string name="report_with_root">Collect with root</string>
     <string name="report_collecting">Collecting hook report…</string>
@@ -184,14 +184,28 @@ Frosted floating bar · edge highlights</item>
         <item>Xiaomi-inspired
 Warm orange · clean neutral surfaces</item>
     </string-array>
-    <string name="export_probe">Save native probe ZIP</string>
+    <string name="export_probe">Save native module ZIP</string>
     <string name="export_launcher">Export launcher libraries</string>
-    <string name="export_explanation">Choose where to save a ZIP. Library export reads only named arm64 files from the installed launcher APKs—including libapp_launcher.so—and adds SHA-256 checksums; no root, execution or automatic upload. Libraries stored outside the APK are not collected. The probe ZIP still needs manual installation in your root manager and a reboot. It observes loading only, not animation timing.</string>
+    <string name="export_explanation">Choose where to save a ZIP. Library export reads only named arm64 files from the installed launcher APKs—including libapp_launcher.so—and adds SHA-256 checksums; no root, execution or automatic upload. Libraries stored outside the APK are not collected. The native module ZIP needs manual installation and reboot. Its exact-image duration hook is off until explicitly configured.</string>
     <string name="export_consent">Export only the named launcher libraries and a build/checksum report to a location you choose. This may be tens of megabytes. No private app data, process memory, root commands or automatic upload. Review the archive before sharing.</string>
-    <string name="export_probe_consent">Save the experimental native probe ZIP. Saving does not install or enable it. Requires compatible Zygisk Next HYOS Runtime support. It does not change animation timing. Native hooks can crash the launcher: have a root-module recovery method first. Disable HyperDream Native Runtime Probe in your root manager and reboot to remove it; uninstalling the APK alone does not remove the module.</string>
+    <string name="export_probe_consent">Save the experimental native duration module ZIP, disabled by default. Saving does not install or enable it. Requires compatible Zygisk Next HYOS Runtime and companion support. After manual installation and reboot, choose a duration preset, then explicitly Apply native duration and restart the launcher. Native hooks can crash the launcher: have a root-module recovery method first. Disable HyperDream Native Duration Test in your root manager and reboot to remove it; uninstalling the APK alone does not remove the module.</string>
     <string name="export_save">Choose save location</string>
     <string name="export_working">Exporting…</string>
     <string name="export_done">Saved. Nothing was installed or uploaded.</string>
     <string name="export_failed">Export failed (%1$s). Any incomplete destination was deleted where possible. Please send the hook report instead.</string>
     <string name="export_picker_missing">No document picker is available on this device.</string>
+    <string name="native_duration_heading">Native duration · experimental</string>
+    <string name="native_duration_explanation">This test hooks the Rust transition-duration updater—not Dart functions or a global clock—only when both immutable image hashes match the analysed library. It multiplies the OEM ratio and preserves zero/disabled system animations. In Animator, choose a duration preset and enable duration, then apply here and restart the launcher. Curves, delays and spring sliders do not configure this native hook. No visible effect is certified yet.</string>
+    <string name="native_duration_apply">Apply native duration</string>
+    <string name="native_duration_write">Write module configuration</string>
+    <string name="native_duration_confirmation">Write your native module configuration with root?
+
+Duration enabled: %1$s
+Multiplier: %2$.2f×
+
+Requires the 1.4 native module already installed/enabled. This writes only HyperDream’s own module configuration—not Android settings or launcher files—and does not restart anything. Restart the launcher afterwards. Turning off duration and applying again disables the hook on the next launcher start; 1.0× also installs no duration hook.
+
+An exact-image check prevents known mismatches but cannot guarantee safety. Have recovery access; disable HyperDream Native Duration Test in your root manager and reboot if Home fails. Hooks affect only consumers of this duration ratio; native curves/springs remain unsupported.</string>
+    <string name="native_duration_idle">Not applied from this screen. Saved UI settings alone do not configure the native module. Collect a hook report to inspect its configuration and runtime stages.</string>
+    <string name="native_duration_working">Writing native module configuration…</string>
 </resources>

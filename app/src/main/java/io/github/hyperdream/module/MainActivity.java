@@ -183,6 +183,7 @@ public final class MainActivity extends AppCompatActivity {
         ((TextView) findViewById(R.id.theme_summary)).setText(getString(R.string.themes_current,
                 StudioThemes.name(this, selectedTheme)));
         findViewById(R.id.choose_theme).setOnClickListener(view -> showThemeChoices());
+        findViewById(R.id.apply_native_duration).setOnClickListener(view -> showNativeDurationConfirmation());
         findViewById(R.id.export_probe).setOnClickListener(view -> showExportConsent(true));
         findViewById(R.id.export_launcher).setOnClickListener(view -> showExportConsent(false));
         CompoundButton opaqueGlass = findViewById(R.id.opaque_glass);
@@ -201,6 +202,27 @@ public final class MainActivity extends AppCompatActivity {
         if (savedInstanceState == null) {
             cardStack.post(entrance);
         }
+    }
+
+    private void showNativeDurationConfirmation() {
+        final AnimationSettings settings = SettingsStore.read(this);
+        new MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.native_duration_apply)
+                .setMessage(getString(R.string.native_duration_confirmation, Boolean.toString(settings.enabled), settings.durationScale))
+                .setNegativeButton(android.R.string.cancel, null)
+                .setPositiveButton(R.string.native_duration_write, (dialog, which) -> {
+                    setRestartButtonsEnabled(false);
+                    TextView status = findViewById(R.id.native_duration_status);
+                    status.setText(R.string.native_duration_working);
+                    android.content.Context application = getApplicationContext();
+                    restartWorker.execute(() -> {
+                        String result = NativeDurationConfig.apply(application, settings);
+                        runOnUiThread(() -> {
+                            if (isFinishing() || isDestroyed()) return;
+                            setRestartButtonsEnabled(!RestartGuard.RUNNING.get()); status.setText(result);
+                        });
+                    });
+                }).show();
     }
 
     private void showExportConsent(boolean probe) {
@@ -422,6 +444,7 @@ public final class MainActivity extends AppCompatActivity {
     private void setRestartButtonsEnabled(boolean enabled) {
         findViewById(R.id.restart_launcher).setEnabled(enabled);
         findViewById(R.id.restart_systemui).setEnabled(enabled);
+        findViewById(R.id.apply_native_duration).setEnabled(enabled);
     }
 
     private void showSystemUiConfirmation() {

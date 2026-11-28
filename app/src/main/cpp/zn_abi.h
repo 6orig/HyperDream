@@ -21,3 +21,5 @@ struct AppArgs { const char* process_name; const char* package_name; const char*
 struct HyosModule { int target_api_version; void (*onAppSpecialized)(const AppArgs*); };
 struct Runtime { int type; int api_version; int (*registerModule)(const void*); };
 struct Module { int target_api_version; void (*onModuleLoaded)(void*, const Api*); };
+
+struct CompanionModule { int target_api_version; void (*onCompanionLoaded)(); void (*onModuleConnected)(int); };

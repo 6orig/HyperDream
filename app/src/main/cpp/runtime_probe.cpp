@@ -1,5 +1,6 @@
 #include "zn_abi.h"
 #include "probe_policy.h"
+#include "native_duration.h"
 #include <android/log.h>
 #include <android/dlext.h>
 #include <dlfcn.h>
@@ -13,6 +14,7 @@
 #endif
 namespace {
 const Api* api = nullptr;
+void* module_handle = nullptr;
 using Loader = void* (*)(const char*, int, const android_dlextinfo*);
 Loader original_loader = nullptr;
 using PlainLoader = void* (*)(const char*, int);
@@ -43,7 +45,8 @@ int image(dl_phdr_info* info, size_t, void*) {
             }
         }
     }
-    REPORT("stage=IMAGE_SEEN image=%s elf_build_id=%s animation_applied=0", name, id);
+    REPORT("stage=IMAGE_SEEN image=%s elf_build_id=%s", name, id);
+    if (!std::strcmp(name, "libapp_launcher.so")) TryNativeDuration(info);
     return 0;
 }
 void* observe_result(const char* name, void* handle) {
@@ -62,16 +65,17 @@ void* observe_plain_load(const char* name, int flags) {
 void install_observer(const char* symbol, void* observer, void** original) {
     void* target = dlsym(RTLD_DEFAULT, symbol);
     if (!target || !api || !api->inlineHook) {
-        REPORT("stage=OBSERVER_UNAVAILABLE observer=%s animation_applied=0", symbol); return;
+        REPORT("stage=OBSERVER_UNAVAILABLE observer=%s", symbol); return;
     }
     const int result = api->inlineHook(target, observer, original);
-    REPORT("stage=%s observer=%s result=%d animation_applied=0 reason=NO_VALIDATED_DURATION_PROFILE",
+    REPORT("stage=%s observer=%s result=%d observer_only=1",
            result == 0 && *original ? "OBSERVER_INSTALLED" : "OBSERVER_FAILED", symbol, result);
 }
 void specialized(const AppArgs* args) {
     if (!args || !hyperdream::launcher(args->package_name, args->process_name)) return;
     if (entered.exchange(true)) return;
-    REPORT("stage=LAUNCHER_SPECIALIZED uid=%d animation_applied=0", getuid());
+    REPORT("stage=LAUNCHER_SPECIALIZED uid=%d", getuid());
+    ConfigureNativeDuration(api, module_handle);
     dl_iterate_phdr(image, nullptr);
     // Hook only this child, never the shared spawner. This observes library loads, not animation calls.
     install_observer("android_dlopen_ext", reinterpret_cast<void*>(observe_load),
@@ -79,21 +83,23 @@ void specialized(const AppArgs* args) {
     install_observer("dlopen", reinterpret_cast<void*>(observe_plain_load),
                      reinterpret_cast<void**>(&original_plain_loader));
 }
+void companion_loaded() {}
 const HyosModule module{1, specialized};
-void loaded(void*, const Api* supplied) {
-    api = supplied;
+void loaded(void* handle, const Api* supplied) {
+    api = supplied; module_handle = handle;
     if (!api || !api->getRuntime) {
-        REPORT("stage=RUNTIME_UNAVAILABLE animation_applied=0"); return;
+        REPORT("stage=RUNTIME_UNAVAILABLE"); return;
     }
     const Runtime* runtime = api->getRuntime();
     if (!runtime || runtime->type != 1 || runtime->api_version < 1 || !runtime->registerModule) {
-        REPORT("stage=RUNTIME_UNAVAILABLE animation_applied=0"); return;
+        REPORT("stage=RUNTIME_UNAVAILABLE"); return;
     }
     const int result = runtime->registerModule(&module);
-    REPORT("stage=RUNTIME_REGISTRATION result=%d hyos_api=%d zn_api=4 animation_applied=0",
+    REPORT("stage=RUNTIME_REGISTRATION result=%d hyos_api=%d zn_api=4",
            result, runtime->api_version);
 }
 }
 extern "C" {
 __attribute__((visibility("default"))) Module zn_module{4, loaded};
+__attribute__((visibility("default"))) CompanionModule zn_companion_module{4, companion_loaded, NativeDurationCompanion};
 }

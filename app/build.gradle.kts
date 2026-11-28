@@ -11,8 +11,8 @@ android {
         applicationId = "io.github.hyperdream.module"
         minSdk = 31
         targetSdk = 35
-        versionCode = 15
-        versionName = "1.3-probe"
+        versionCode = 16
+        versionName = "1.4-native-test"
         val revision = providers.environmentVariable("GITHUB_SHA").map { it.take(8) }.getOrElse("local")
         buildConfigField("String", "BUILD_ID", "\"$revision\"")
         ndk { abiFilters += "arm64-v8a" }

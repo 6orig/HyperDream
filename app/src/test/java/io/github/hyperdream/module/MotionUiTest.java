@@ -70,6 +70,20 @@ public final class MotionUiTest {
     }
 
     @Test
+    public void nativeDurationConfigurationNeedsSeparateConfirmationAndCancelHasNoRootAction() {
+        assertFalse(RestartGuard.RUNNING.get());
+        activity.findViewById(R.id.apply_native_duration).performClick();
+        androidx.appcompat.app.AlertDialog dialog = (androidx.appcompat.app.AlertDialog)
+                org.robolectric.shadows.ShadowDialog.getLatestDialog();
+        assertTrue(dialog.isShowing());
+        assertEquals(activity.getString(R.string.native_duration_write), dialog.getButton(-1).getText().toString());
+        dialog.getButton(-2).performClick();
+        org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle();
+        assertFalse(RestartGuard.RUNNING.get());
+        assertFalse(dialog.isShowing());
+    }
+
+    @Test
     public void controlsPersistActualSettingsAndResetAllOverrides() {
         ((RadioButton) activity.findViewById(R.id.curve_emphasized)).performClick();
         ((CompoundButton) activity.findViewById(R.id.scale_delays)).performClick();
@@ -430,7 +444,7 @@ public final class MotionUiTest {
 
     @Test
     public void materialFourDestinationNavigationIncludesFingerprintPage() {
-        assertEquals("1.3-probe", BuildConfig.VERSION_NAME);
+        assertEquals("1.4-native-test", BuildConfig.VERSION_NAME);
         StudioNavigationView navigation = activity.findViewById(R.id.studio_navigation);
         assertTrue(navigation instanceof com.google.android.material.bottomnavigation.BottomNavigationView);
         assertEquals(4, navigation.getMenu().size());
