@@ -17,7 +17,7 @@ public final class RecoveryPolicy {
         + "if ! { printf 'HDD1\\n0\\n1000\\n' > \"$dir/recovery-duration.tmp\" && chmod 600 \"$dir/recovery-duration.tmp\" "
         + "&& mv -f \"$dir/recovery-duration.tmp\" \"$dir/duration.conf\" "
         + "&& test \"$(head -c 32 \"$dir/duration.conf\")\" = \"$(printf 'HDD1\\n0\\n1000\\n')\"; }; then failed=1; fi; "
-        + "done; if test \"$failed\" != 0; then echo HYPERDREAM_RECOVERY_INCOMPLETE; exit 90; fi; "
+        + "fi; done; if test \"$failed\" != 0; then echo HYPERDREAM_RECOVERY_INCOMPLETE; exit 90; fi; "
         + "if test \"$found\" = 0; then echo "+ABSENT+"; else echo "+DISABLED+"; fi";
     public static boolean confirmed(int code,String output){return code==0&&output!=null&&(output.contains(DISABLED)||output.contains(ABSENT));}
     private RecoveryPolicy(){}
