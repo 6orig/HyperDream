@@ -222,6 +222,9 @@ public final class MainActivity extends AppCompatActivity {
         ((TextView) findViewById(R.id.theme_summary)).setText(getString(R.string.themes_current,
                 StudioThemes.name(this, selectedTheme)));
         findViewById(R.id.choose_theme).setOnClickListener(view -> showThemeChoices());
+        findViewById(R.id.recover_launcher).setOnClickListener(view -> showRecoveryConfirmation());
+        findViewById(R.id.export_probe).setEnabled(!NativeSafety.PAUSED);
+        findViewById(R.id.apply_native_duration).setEnabled(!NativeSafety.PAUSED);
         findViewById(R.id.apply_native_duration).setOnClickListener(view -> showNativeDurationConfirmation());
         findViewById(R.id.check_module_zip).setOnClickListener(v->checkModuleDocument.launch(new String[]{"application/zip","application/vnd.android.package-archive","application/octet-stream"}));
         findViewById(R.id.export_probe).setOnClickListener(view -> showExportConsent(true));
@@ -293,7 +296,33 @@ public final class MainActivity extends AppCompatActivity {
         });
     }
 
+    private void showRecoveryConfirmation() {
+        new MaterialAlertDialogBuilder(this).setTitle(R.string.recovery_heading).setMessage(R.string.recovery_confirmation)
+            .setNegativeButton(android.R.string.cancel,null).setPositiveButton(R.string.recovery_confirm,(dialog,which)->{
+                setRestartButtonsEnabled(false);
+                ((TextView)findViewById(R.id.recovery_status)).setText(R.string.recovery_working);
+                android.content.Context application=getApplicationContext();
+                restartWorker.execute(()->{
+                    String result;
+                    if(!RestartGuard.begin())result="Busy: another root operation is running. Nothing was requested.";
+                    else try {
+                        SettingsStore.write(application,new AnimationSettings(false,1));
+                        SettingsStore.writeSpring(application,new SpringSettings(false,1,1));
+                        boolean saved=SettingsStore.flush(application);
+                        result=(saved?"HyperDream Java overrides saved off. ":"Local settings save not confirmed. ")
+                            +io.github.hyperdream.recoverycore.RecoveryEngine.disableOwnModule(application);
+                    } finally {RestartGuard.release();}
+                    final String report=result;
+                    runOnUiThread(()->{if(isFinishing()||isDestroyed())return;setRestartButtonsEnabled(!RestartGuard.RUNNING.get());
+                        bind(SettingsStore.read(this));bindSpring(SettingsStore.readSpring(this));
+                        ((TextView)findViewById(R.id.recovery_status)).setText(report);
+                    });
+                });
+            }).show();
+    }
+
     private void showNativeDurationConfirmation() {
+        if(NativeSafety.PAUSED)return;
         final AnimationSettings settings = SettingsStore.read(this);
         new MaterialAlertDialogBuilder(this)
                 .setTitle(R.string.native_duration_apply)
@@ -534,7 +563,8 @@ public final class MainActivity extends AppCompatActivity {
     private void setRestartButtonsEnabled(boolean enabled) {
         findViewById(R.id.restart_launcher).setEnabled(enabled);
         findViewById(R.id.restart_systemui).setEnabled(enabled);
-        findViewById(R.id.apply_native_duration).setEnabled(enabled);
+        findViewById(R.id.apply_native_duration).setEnabled(enabled && !NativeSafety.PAUSED);
+        findViewById(R.id.recover_launcher).setEnabled(enabled);
     }
 
     private void showSystemUiConfirmation() {

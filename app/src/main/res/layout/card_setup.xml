@@ -1,6 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android" style="@style/StudioCard">
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="20dp">
+    <TextView style="@style/StudioTitle" android:text="@string/recovery_heading" />
+    <TextView style="@style/StudioBody" android:text="@string/recovery_explanation" />
+    <com.google.android.material.button.MaterialButton android:id="@+id/recover_launcher" style="@style/StudioButton" android:text="@string/recovery_confirm" />
+    <TextView android:id="@+id/recovery_status" style="@style/StudioBody" android:text="@string/recovery_idle" android:accessibilityLiveRegion="polite" android:textIsSelectable="true" />
             <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:paddingBottom="24dp">
                 <TextView
                     android:layout_width="wrap_content"

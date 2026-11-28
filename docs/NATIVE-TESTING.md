@@ -1,3 +1,5 @@
+> **WITHDRAWN: do not install/apply NativeProbe.** A user reported launcher corruption. Historical instructions below are not current advice. Disable HyperDream’s native module and reboot; do not clear launcher data. See [Launcher recovery](LAUNCHER-RECOVERY.md).
+
 > **1.6 update:** native ZIPs now include the missing standard installer entry files. Duration configuration supports 0.1–10×, still off by default and exact-image gated. Direct testing-release assets and an in-app read-only package checker avoid confusion between APK, outer Actions archive and inner module ZIP. See [the current installation/repair instructions](MOTION-LAB-1.6.md). The 1.4 procedure below is historical context; use the matching current APK/module pair.
 
 # HyperDream 1.4-native-test: first opt-in native duration hook

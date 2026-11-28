@@ -24,6 +24,7 @@ final class NativeDurationConfig {
                 + "echo " + MARKER;
     }
     static String apply(Context context, AnimationSettings settings) {
+        if(NativeSafety.PAUSED)return "Native testing is paused after a launcher incident. Use Recover launcher and reboot. No configuration was written.";
         if (!RestartGuard.begin()) return "Busy: another root operation is running.";
         Process process = null; File output = null;
         try {

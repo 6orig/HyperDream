@@ -19,6 +19,7 @@ final class SupportExporter {
         return files.toArray(new File[0]);
     }
     static void export(Context context, Uri destination, boolean probe) throws IOException, PackageManager.NameNotFoundException {
+        if(probe && NativeSafety.PAUSED)throw new IOException("Native module distribution is paused. Use launcher recovery instead.");
         try (OutputStream output = context.getContentResolver().openOutputStream(destination, "wt")) {
             if (output == null) throw new IOException("Destination unavailable");
             if (probe) { probe(context, output); }

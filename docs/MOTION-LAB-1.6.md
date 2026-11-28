@@ -1,3 +1,5 @@
+> **WITHDRAWN: do not install/apply NativeProbe.** A user reported launcher corruption. Historical instructions below are not current advice. Disable HyperDream’s native module and reboot; do not clear launcher data. See [Launcher recovery](LAUNCHER-RECOVERY.md).
+
 # 1.6 Motion Lab — packaging repair and tangible customization
 
 ## A concrete installer defect, not a presumed hook fix

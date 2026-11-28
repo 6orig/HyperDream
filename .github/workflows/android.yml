@@ -27,7 +27,7 @@ jobs:
             echo "::error title=Android SDK unavailable::Expected sdkmanager at $SDK_MANAGER on the ubuntu-latest runner."
             exit 1
           fi
-          if ! "$SDK_MANAGER" "platforms;android-35" "build-tools;35.0.0" "ndk;27.2.12479018" "cmake;3.22.1" > sdk-setup.log 2>&1; then
+          if ! "$SDK_MANAGER" "platforms;android-35" "build-tools;35.0.0" > sdk-setup.log 2>&1; then
             cat sdk-setup.log
             MESSAGE=$(tail -n 15 sdk-setup.log | tr '\n' ' ')
             echo "::error title=Android SDK setup failed::${MESSAGE//'%'/'%25'}"
@@ -48,7 +48,7 @@ jobs:
         shell: bash
         run: |
           set -o pipefail
-          ./gradlew --no-daemon testDebugUnitTest lintDebug assembleDebug 2>&1 | tee android-build.log
+          ./gradlew --no-daemon :app:testDebugUnitTest :app:lintDebug :app:assembleDebug :recovery:lintDebug :recovery:assembleDebug 2>&1 | tee android-build.log
       - name: Verify signing and package uniquely identified APK
         run: bash .github/scripts/package_debug.sh
       - name: Surface test and lint failures
@@ -67,7 +67,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: HyperDream-debug-${{ github.sha }}
-          # APK/module files are already ZIPs. Store the outer Actions archive
+          # APK files are already ZIPs. Store the outer Actions archive
           # without another DEFLATE layer for mobile archive-reader compatibility.
           compression-level: 0
           path: build/distribution/
@@ -77,16 +77,33 @@ jobs:
     # Explicitly dispatched builds only. PRs cannot publish or receive a write token.
     if: github.event_name == 'workflow_dispatch'
     needs: build
+    concurrency:
+      group: hyperdream-testing-publication
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     permissions:
       contents: write
       actions: read
     steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
       - uses: actions/download-artifact@v4
         with:
           name: HyperDream-debug-${{ github.sha }}
           path: distribution
-      - name: Publish directly downloadable testing APK and module ZIP
+      - name: Sign with persistent testing identity and verify
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          "$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" "build-tools;35.0.0" > /tmp/signing-sdk.log 2>&1 || { cat /tmp/signing-sdk.log; exit 1; }
+          python3 -m pip install 'cryptography==46.0.3'
+          bash .github/scripts/sign_testing_release.sh distribution
+      - name: Publish signed recovery APKs (no native ZIP)
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
@@ -97,16 +114,12 @@ jobs:
           sha256sum -c SHA256SUMS.txt
           TAG="testing-${GITHUB_SHA:0:8}"
           cat > RELEASE-NOTES.md <<'NOTES'
-          Debug-signed testing APK. Install the APK with Android's installer.
-          The separate NativeProbe ZIP is installed only through a compatible root manager, not recovery.
-          Do not give an APK or an outer Actions artifact ZIP to your root manager.
-          Native animation hooks are experimental and device-unverified; have root-module recovery access.
-          Icons use user-confirmed themed shortcuts, not global Xiaomi icon replacement.
-          See the repository's current testing notes and SHA256SUMS.txt.
+          SAFETY UPDATE: Native testing is paused after a reported launcher incident. Do not install old NativeProbe ZIPs.
+          Launcher Recovery APK installs beside HyperDream, has no Xposed entry/native hooks, and requests root only after explicit confirmation.
+          Recovery disables only hyperdream_runtime (including pending update), then requires a full device reboot. It never clears launcher storage/layout or reboots automatically.
+          The main HyperDream APK also includes Device -> Launcher recovery; native export/apply are disabled.
+          Both APKs use a persistent testing/debug signing identity. Old per-run debug-signed installations may have a different certificate: use the separately named recovery APK first, without uninstalling the old app.
+          Signatures/CRCs/checksums verified in CI; physical-device recovery is not certified. See RECOVERY-INSTRUCTIONS.md and SIGNING-CERTIFICATE.txt.
           NOTES
-          if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" ./*.apk ./*.zip SHA256SUMS.txt BUILD-INFO.txt NATIVE-TESTING.md --clobber
-          else
-            gh release create "$TAG" ./*.apk ./*.zip SHA256SUMS.txt BUILD-INFO.txt NATIVE-TESTING.md \
-              --target "$GITHUB_SHA" --prerelease --title "HyperDream testing · ${GITHUB_SHA:0:8}" --notes-file RELEASE-NOTES.md
-          fi
+          gh release upload "$TAG" ./*.apk SHA256SUMS.txt SIGNATURE.txt SIGNING-CERTIFICATE.txt BUILD-INFO.txt RECOVERY-INSTRUCTIONS.md
+          gh release edit "$TAG" --draft=false --prerelease --title "HyperDream recovery · ${GITHUB_SHA:0:8}" --notes-file RELEASE-NOTES.md

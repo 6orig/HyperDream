@@ -70,17 +70,30 @@ public final class MotionUiTest {
     }
 
     @Test
-    public void nativeDurationConfigurationNeedsSeparateConfirmationAndCancelHasNoRootAction() {
+    public void recoveryRequiresConfirmationAndNativeActionsRemainPausedAcrossRootGate() {
         assertFalse(RestartGuard.RUNNING.get());
-        activity.findViewById(R.id.apply_native_duration).performClick();
+        assertFalse(activity.findViewById(R.id.apply_native_duration).isEnabled());
+        assertFalse(activity.findViewById(R.id.export_probe).isEnabled());
+        assertTrue(NativeDurationConfig.apply(activity,new AnimationSettings(true,2)).contains("paused"));
+        String before=((android.widget.TextView)activity.findViewById(R.id.recovery_status)).getText().toString();
+        activity.findViewById(R.id.recover_launcher).performClick();
         androidx.appcompat.app.AlertDialog dialog = (androidx.appcompat.app.AlertDialog)
                 org.robolectric.shadows.ShadowDialog.getLatestDialog();
         assertTrue(dialog.isShowing());
-        assertEquals(activity.getString(R.string.native_duration_write), dialog.getButton(-1).getText().toString());
+        assertEquals(activity.getString(R.string.recovery_confirm), dialog.getButton(-1).getText().toString());
+        assertEquals(before,((android.widget.TextView)activity.findViewById(R.id.recovery_status)).getText().toString());
         dialog.getButton(-2).performClick();
         org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle();
         assertFalse(RestartGuard.RUNNING.get());
         assertFalse(dialog.isShowing());
+        assertTrue(RestartGuard.begin());
+        org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle();
+        assertFalse(activity.findViewById(R.id.recover_launcher).isEnabled());
+        RestartGuard.release();
+        org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle();
+        assertTrue(activity.findViewById(R.id.recover_launcher).isEnabled());
+        assertFalse(activity.findViewById(R.id.apply_native_duration).isEnabled());
+        assertFalse(activity.findViewById(R.id.export_probe).isEnabled());
     }
 
     @Test
@@ -444,7 +457,7 @@ public final class MotionUiTest {
 
     @Test
     public void materialFourDestinationNavigationIncludesFingerprintPage() {
-        assertEquals("1.6-motion-lab", BuildConfig.VERSION_NAME);
+        assertEquals("1.6.1-recovery", BuildConfig.VERSION_NAME);
         StudioNavigationView navigation = activity.findViewById(R.id.studio_navigation);
         assertTrue(navigation instanceof com.google.android.material.bottomnavigation.BottomNavigationView);
         assertEquals(5, navigation.getMenu().size());

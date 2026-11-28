@@ -74,7 +74,7 @@ final class NativeHookReport {
 
     static String assemble(Context context, String runtime, String nativeOutput) {
         AnimationSettings settings = SettingsStore.read(context);
-        return "HYPERDREAM HOOK REPORT\nGenerated: " + new Date()
+        return "NATIVE TESTING PAUSED: reported launcher instability. Disable hyperdream_runtime and reboot; use Recover launcher. No live recovery certification.\n\nHYPERDREAM HOOK REPORT\nGenerated: " + new Date()
                 + "\nUptime ms: " + SystemClock.elapsedRealtime()
                 + "\n\n" + DeviceDiagnostics.describe(context)
                 + "\n\nSAVED UI SETTINGS (not proof of application)"

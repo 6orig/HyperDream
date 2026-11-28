@@ -19,4 +19,4 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "HyperDream"
-include(":app")
+include(":app", ":recovery")

@@ -74,7 +74,8 @@ void install_observer(const char* symbol, void* observer, void** original) {
 void specialized(const AppArgs* args) {
     if (!args || !hyperdream::launcher(args->package_name, args->process_name)) return;
     if (entered.exchange(true)) return;
-    REPORT("stage=LAUNCHER_SPECIALIZED uid=%d", getuid());
+    REPORT("stage=NATIVE_SAFETY_PAUSED uid=%d action=DISABLE_MODULE_AND_REBOOT", getuid());
+    return; // Native hooks are withdrawn after a user-reported launcher incident.
     ConfigureNativeDuration(api, module_handle);
     dl_iterate_phdr(image, nullptr);
     // Hook only this child, never the shared spawner. This observes library loads, not animation calls.
