@@ -318,12 +318,30 @@ public final class MotionUiTest {
     }
 
     @Test
-    public void suppliedLogoIsUsedForAppAndHeader() {
+    public void suppliedHeaderLogoIsRetainedAndLauncherUsesAdaptiveIcon() {
         android.graphics.Bitmap logo = android.graphics.BitmapFactory.decodeResource(
                 activity.getResources(), R.drawable.ic_launcher);
         assertEquals(1080, logo.getWidth());
         assertEquals(1080, logo.getHeight());
-        assertEquals(R.drawable.ic_launcher, activity.getApplicationInfo().icon);
+        assertEquals(R.mipmap.ic_launcher, activity.getApplicationInfo().icon);
+        assertTrue(activity.getDrawable(R.mipmap.ic_launcher)
+                instanceof android.graphics.drawable.AdaptiveIconDrawable);
+    }
+
+    @Test
+    public void adaptiveIconIncludesMonochromeLayerOnAndroid13Plus() {
+        android.graphics.drawable.AdaptiveIconDrawable icon =
+                (android.graphics.drawable.AdaptiveIconDrawable) activity.getDrawable(R.mipmap.ic_launcher);
+        assertNotNull(icon.getBackground());
+        assertNotNull(icon.getForeground());
+        assertNotNull(icon.getMonochrome());
+    }
+
+    @Test
+    @Config(sdk = 32)
+    public void adaptiveIconLoadsBeforeThemedIconSupport() {
+        assertTrue(activity.getDrawable(R.mipmap.ic_launcher)
+                instanceof android.graphics.drawable.AdaptiveIconDrawable);
     }
 
     @Test
@@ -410,7 +428,7 @@ public final class MotionUiTest {
 
     @Test
     public void materialFourDestinationNavigationIncludesFingerprintPage() {
-        assertEquals("1.2-probe", BuildConfig.VERSION_NAME);
+        assertEquals("1.2.1-probe", BuildConfig.VERSION_NAME);
         StudioNavigationView navigation = activity.findViewById(R.id.studio_navigation);
         assertTrue(navigation instanceof com.google.android.material.bottomnavigation.BottomNavigationView);
         assertEquals(4, navigation.getMenu().size());

@@ -175,3 +175,7 @@ g++ -std=c++17 -Wall -Wextra -Werror -fsanitize=address,undefined \
 ```
 
 These tests, the ABI export check, and Android CI are not device compatibility verification.
+
+## 1.2.1-probe launcher icon
+
+The manifest uses `@mipmap/ic_launcher` for both icon and roundIcon. API 26+ resources provide a maskable adaptive foreground/background; API 33+ adds the same silhouette as a monochrome vector. The launcher supplies wallpaper-derived colors when it supports and enables themed icons; the app does not claim to force launcher theming. Ordinary icons use stable lavender tones. Artwork stays inside the adaptive safe zone. The original supplied PNG remains unchanged as the in-app header image. API 32 and API 35 UI tests verify adaptive loading; the API 35 test verifies a non-null monochrome layer. This does not change the experimental native probe or implement animation timing.
