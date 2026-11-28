@@ -17,7 +17,7 @@ cp "$SOURCE" "$DEST/$NAME"
 printf 'Version: %s\nBuild: %s\nCommit: %s\nSigning: Android debug key (testing only)\nHyperOS 4 on-device verification: not performed\n' \
   "$VERSION" "$REVISION" "${GITHUB_SHA:-local}" > "$DEST/BUILD-INFO.txt"
 
-# Independently installable native observer. The APK alone cannot enter the Rust runtime.
+# Independently installable native duration test. The APK alone cannot enter the Rust runtime.
 export SOURCE DEST VERSION REVISION
 python3 - <<'PY'
 import os, zipfile
@@ -25,6 +25,7 @@ from pathlib import Path
 source, dest = os.environ['SOURCE'], Path(os.environ['DEST'])
 name = f"HyperDream-NativeProbe-{os.environ['VERSION']}-{os.environ['REVISION']}.zip"
 with zipfile.ZipFile(source) as apk:
+    assert apk.testzip() is None, 'APK contains a corrupt ZIP member'
     payload = apk.read('lib/arm64-v8a/libhyperdream_runtime.so')
     for template in ('module.prop', 'customize.sh', 'zn_modules.txt', 'skip_mount', 'duration.conf'):
         assert apk.read('assets/' + template) == Path('native-runtime', template).read_bytes(), 'Missing/mismatched in-app probe template'
@@ -38,7 +39,9 @@ with zipfile.ZipFile(dest / name, 'w', zipfile.ZIP_DEFLATED) as module:
                 content += f"\n# Build: {os.environ['REVISION']}\n".encode()
             module.writestr(path.name, content)
     module.writestr('lib/arm64-v8a/libhyperdream_runtime.so', payload)
-print(f'Packaged native observer: {name}')
+with zipfile.ZipFile(dest / name) as check:
+    assert check.testzip() is None, 'Native module contains a corrupt ZIP member'
+print(f'Packaged and CRC-checked native module: {name}')
 PY
 NDK="$SDK_ROOT/ndk/27.2.12479018/toolchains/llvm/prebuilt/linux-x86_64/bin"
 unzip -p "$SOURCE" lib/arm64-v8a/libhyperdream_runtime.so > "$DEST/native-verification.so"

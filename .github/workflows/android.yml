@@ -63,5 +63,8 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: HyperDream-debug-${{ github.sha }}
+          # APK/module files are already ZIPs. Store the outer Actions archive
+          # without another DEFLATE layer for mobile archive-reader compatibility.
+          compression-level: 0
           path: build/distribution/
           if-no-files-found: error
