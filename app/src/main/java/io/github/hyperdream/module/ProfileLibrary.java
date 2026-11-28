@@ -25,7 +25,7 @@ final class ProfileLibrary {
                         }).show();
                 }else if(index==1){
                     if(saved.size()>=MotionProfiles.LIMIT){toast(activity,R.string.profiles_limit);return;}
-                    EditText json=input(activity,R.string.profiles_json_hint,MotionProfiles.MAX_BYTES+1);json.setMinLines(4);
+                    EditText json=input(activity,R.string.profiles_json_hint,MotionProfiles.MAX_JSON_CHARS+1);json.setMinLines(4);
                     new MaterialAlertDialogBuilder(activity).setTitle(R.string.profiles_import).setView(json).setNegativeButton(android.R.string.cancel,null)
                         .setPositiveButton(R.string.profiles_import,(d,w)->{
                             try{saved.add(MotionProfiles.parse(json.getText().toString()));MotionProfiles.write(activity,saved);toast(activity,R.string.profiles_saved);}

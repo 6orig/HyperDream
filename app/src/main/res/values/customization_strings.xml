@@ -16,6 +16,7 @@
     <string name="icon_packs_pin">Request Home shortcut</string>
     <string name="icon_packs_unsupported">Your current Home app does not advertise pinned-shortcut support. No shortcut was requested.</string>
     <string name="icon_packs_requested">Request sent. Confirm in Home if prompted, then check your screen. This is not confirmation that a shortcut was added.</string>
+    <string name="icon_packs_update_requested">Existing HyperDream shortcut update accepted by Android. Check Home for the new icon; launcher caching may delay it. Original app icons are unchanged.</string>
     <string name="icon_packs_declined">Home did not accept the shortcut request.</string>
     <string name="icon_packs_disable_notice">Disable only icon shortcuts created by HyperDream? Android may leave disabled icons visible; remove those manually. Original app icons are untouched. Creating a shortcut again re-enables its ID.</string>
     <string name="icon_packs_disabled">HyperDream icon shortcuts disabled. Original app icons are unchanged.</string>

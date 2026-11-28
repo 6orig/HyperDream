@@ -70,7 +70,27 @@ final class IconPackCatalog {
         int id=r.getIdentifier(drawable,"drawable",pack);
         if(id==0) id=r.getIdentifier(drawable,"mipmap",pack);
         if(id==0) throw new IOException("Mapped drawable missing");
-        Drawable image=r.getDrawable(id,null);
+        android.util.TypedValue value=new android.util.TypedValue();r.getValue(id,value,true);
+        if(value.string==null)throw new IOException("Not an image resource");
+        Drawable image;
+        if(value.string.toString().endsWith(".xml")) {
+            // Avoid arbitrary selector/layer-list/bitmap XML loading unbounded bitmap dependencies.
+            try(android.content.res.XmlResourceParser xml=r.getXml(id)) {
+                int event;do {event=xml.next();}while(event!=XmlPullParser.START_TAG&&event!=XmlPullParser.END_DOCUMENT);
+                if(!"vector".equals(xml.getName()))throw new IOException("Only static vectors or raster icons supported");
+            }
+            image=r.getDrawable(id,null);
+        } else {
+            BitmapFactory.Options bounds=new BitmapFactory.Options();bounds.inJustDecodeBounds=true;
+            try(InputStream input=r.openRawResource(id)){BitmapFactory.decodeStream(input,null,bounds);}
+            if(bounds.outWidth<=0||bounds.outHeight<=0||(long)bounds.outWidth*bounds.outHeight>16_000_000)throw new IOException("Invalid/oversized icon");
+            BitmapFactory.Options options=new BitmapFactory.Options();options.inScaled=false;
+            while(Math.max(bounds.outWidth,bounds.outHeight)/Math.max(1,options.inSampleSize)>384)options.inSampleSize=Math.max(1,options.inSampleSize)*2;
+            Bitmap decoded;
+            try(InputStream input=r.openRawResource(id)){decoded=BitmapFactory.decodeStream(input,null,options);}
+            if(decoded==null)throw new IOException("Unsupported image");
+            Bitmap bitmap=Bitmap.createScaledBitmap(decoded,192,192,true);if(bitmap!=decoded)decoded.recycle();return bitmap;
+        }
         Bitmap bitmap=Bitmap.createBitmap(192,192,Bitmap.Config.ARGB_8888);
         image.setBounds(0,0,192,192); image.draw(new Canvas(bitmap)); return bitmap;
     }

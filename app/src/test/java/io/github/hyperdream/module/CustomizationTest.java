@@ -30,6 +30,18 @@ public final class CustomizationTest {
             try{MotionProfiles.parse(bad);fail("Accepted invalid profile "+bad.substring(0,Math.min(70,bad.length())));}catch(Exception expected){}
         }
     }
+    @Test public void profilesRejectOffStepSpringValuesAndEnforceLibraryLimit() throws Exception {
+        org.json.JSONObject profile=new org.json.JSONObject(MotionProfiles.builtins().get(0).json());profile.put("response",.511);
+        try{MotionProfiles.parse(profile.toString());fail("Off-step slider value admitted");}catch(org.json.JSONException expected){}
+        List<MotionProfiles> tooMany=new ArrayList<>();for(int i=0;i<21;i++)tooMany.add(MotionProfiles.builtins().get(0));
+        try{MotionProfiles.write(context,tooMany);fail("Library overflow admitted");}catch(IllegalArgumentException expected){}
+        assertTrue(MotionProfiles.read(context).isEmpty());
+    }
+    @Test public void iconPackMappingLimitStopsUnboundedParsers() throws Exception {
+        StringBuilder xml=new StringBuilder("<resources>");for(int i=0;i<30001;i++)xml.append("<item component='ComponentInfo{p"+i+"/.Main}' drawable='icon'/>");xml.append("</resources>");
+        XmlPullParser parser=Xml.newPullParser();parser.setInput(new StringReader(xml.toString()));
+        try{IconPackCatalog.parse(parser);fail("Unbounded mapping admitted");}catch(java.io.IOException expected){}
+    }
     @Test public void iconPackParserOnlyAdmitsExactStaticSafeMappings() throws Exception {
         XmlPullParser parser=Xml.newPullParser();parser.setInput(new StringReader("<resources><item component='ComponentInfo{com.example/.Main}' drawable='main_icon'/><item component='ComponentInfo{com.example/com.example.Main}' drawable='ignored_duplicate'/><item component='bad' drawable='bad'/><item component='ComponentInfo{com.other/.Main}' drawable='../unsafe'/><calendar prefix='dynamic'/></resources>"));
         Map<String,String> result=IconPackCatalog.parse(parser);assertEquals(1,result.size());assertEquals("main_icon",result.get("com.example/com.example.Main"));

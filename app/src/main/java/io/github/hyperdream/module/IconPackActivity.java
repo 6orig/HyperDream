@@ -109,7 +109,14 @@ public final class IconPackActivity extends AppCompatActivity {
         try{
             ShortcutInfo shortcut=new ShortcutInfo.Builder(this,id).setShortLabel(app.label.isEmpty()?app.component.getPackageName():app.label)
                 .setIcon(Icon.createWithBitmap(bitmap)).setIntent(target).build();
-            manager.enableShortcuts(Collections.singletonList(id));
+            boolean existing=false;
+            for(ShortcutInfo pinned:manager.getPinnedShortcuts())if(id.equals(pinned.getId())){existing=true;break;}
+            if(existing){
+                manager.enableShortcuts(Collections.singletonList(id));
+                boolean updated=manager.updateShortcuts(Collections.singletonList(shortcut));
+                status.setText(updated?R.string.icon_packs_update_requested:R.string.icon_packs_declined);
+                return;
+            }
             boolean accepted=manager.requestPinShortcut(shortcut,null);
             status.setText(accepted?R.string.icon_packs_requested:R.string.icon_packs_declined);
         }catch(RuntimeException denied){status.setText(getString(R.string.icon_packs_failed,denied.getClass().getSimpleName()));}
