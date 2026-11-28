@@ -7,9 +7,9 @@
     <io.github.hyperdream.module.MotionPreviewView
         android:id="@+id/motion_preview"
         android:layout_width="match_parent"
-        android:layout_height="200dp"
+        android:layout_height="420dp"
         android:layout_marginTop="16dp"
-        android:contentDescription="@string/preview_accessibility"
+        android:contentDescription="@string/phone_preview_access"
         android:importantForAccessibility="yes" />
     <com.google.android.material.button.MaterialButton
         android:id="@+id/play_preview"
@@ -29,6 +29,9 @@
         android:textColor="?attr/colorOnSurface"
         android:textSize="16sp" style="@style/StudioSwitch" />
     <TextView android:id="@+id/motion_saved" style="@style/StudioBody" android:text="@string/autosave_hint" android:textColor="?attr/colorPrimary" android:textSize="12sp" android:accessibilityLiveRegion="polite" />
+    <TextView android:id="@+id/duration_value" style="@style/StudioTitle" />
+    <io.github.hyperdream.module.GlassDurationSlider android:id="@+id/duration_slider" android:layout_width="match_parent" android:layout_height="64dp" android:valueFrom="0.1" android:valueTo="10" android:stepSize="0" android:value="1" android:contentDescription="@string/duration_slider_access" />
+    <TextView style="@style/StudioBody" android:text="@string/duration_slider_hint" />
     <TextView style="@style/StudioBody" android:labelFor="@id/duration_presets" android:text="@string/duration_heading" />
     <RadioGroup
         android:id="@+id/duration_presets"
@@ -51,7 +54,14 @@
         <com.google.android.material.radiobutton.MaterialRadioButton android:id="@+id/curve_smooth" style="@style/DurationOption" android:text="@string/curve_smooth" />
         <com.google.android.material.radiobutton.MaterialRadioButton android:id="@+id/curve_emphasized" style="@style/DurationOption" android:text="@string/curve_emphasized" />
         <com.google.android.material.radiobutton.MaterialRadioButton android:id="@+id/curve_linear" style="@style/DurationOption" android:text="@string/curve_linear" />
+        <com.google.android.material.radiobutton.MaterialRadioButton android:id="@+id/curve_cubic_in" style="@style/DurationOption" android:text="@string/curve_cubic_in" />
+        <com.google.android.material.radiobutton.MaterialRadioButton android:id="@+id/curve_cubic_out" style="@style/DurationOption" android:text="@string/curve_cubic_out" />
+        <com.google.android.material.radiobutton.MaterialRadioButton android:id="@+id/curve_cubic_in_out" style="@style/DurationOption" android:text="@string/curve_cubic_in_out" />
+        <com.google.android.material.radiobutton.MaterialRadioButton android:id="@+id/curve_custom" style="@style/DurationOption" android:text="@string/curve_custom" />
     </RadioGroup>
+    <TextView style="@style/StudioTitle" android:text="@string/curve_graph_title" />
+    <TextView style="@style/StudioBody" android:text="@string/curve_graph_hint" />
+    <io.github.hyperdream.module.CurveEditorView android:id="@+id/curve_graph" android:layout_width="match_parent" android:layout_height="260dp" />
     <com.google.android.material.materialswitch.MaterialSwitch
         android:id="@+id/scale_delays"
         android:text="@string/scale_delays" style="@style/StudioSwitch" />

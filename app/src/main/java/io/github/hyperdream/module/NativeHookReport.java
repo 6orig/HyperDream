@@ -86,7 +86,7 @@ final class NativeHookReport {
                 + "\nAn opt-in native duration updater hook is implemented for one exact libapp_launcher.so image."
                 + " Both immutable segment hashes must match before hooking. Curves/springs remain NOT IMPLEMENTED natively."
                 + "\nExpected Rust file SHA256: df847e90cb030800d33c0a974ec23a721883ec682844194bccc2f3b9631269b0"
-                + "\nNative configuration is separate from saved UI settings: install the 1.5 module, explicitly Apply native duration, then restart launcher."
+                + "\nNative configuration is separate from saved UI settings: install the 1.6 module, explicitly Apply native duration, then restart launcher."
                 + " Scale 1.0 and disabled settings deliberately install no duration hook."
                 + "\nNative stages: RUNTIME_REGISTRATION(result=0) -> LAUNCHER_SPECIALIZED"
                 + " -> OBSERVER_INSTALLED -> IMAGE_SEEN. Observer stages do not mean duration hook installed."

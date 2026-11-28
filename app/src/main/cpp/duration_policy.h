@@ -7,17 +7,19 @@ namespace hyperdream {
 constexpr uint32_t kConfigMagic=0x48444431;
 struct DurationConfig { uint32_t magic=kConfigMagic, enabled=0, permille=1000; };
 static_assert(sizeof(DurationConfig)==12);
-inline bool valid_scale(uint32_t scale) {return scale==500 || scale==750 || scale==1000 || scale==1500;}
+inline bool valid_scale(uint32_t scale) {return scale>=100 && scale<=10000;}
 inline bool valid_config(const DurationConfig& config) {
     return config.magic==kConfigMagic && config.enabled<=1 && valid_scale(config.permille);
 }
 inline DurationConfig parse_config(const char* text,size_t length) {
-    const char* choices[]={"500\n","750\n","1000\n","1500\n"};
-    const uint32_t scales[]={500,750,1000,1500};
-    if(!text || length<7 || std::memcmp(text,"HDD1\n",5) || text[6]!='\n' || (text[5]!='0' && text[5]!='1'))return {};
-    for(size_t i=0;i<4;i++) if(length==7+std::strlen(choices[i]) && !std::memcmp(text+7,choices[i],length-7))
-        return {kConfigMagic,uint32_t(text[5]-'0'),scales[i]};
-    return {};
+    if(!text || length<11 || length>13 || std::memcmp(text,"HDD1\n",5) || text[6]!='\n' || (text[5]!='0' && text[5]!='1') || text[length-1]!='\n')return {};
+    uint32_t scale=0;
+    if(text[7]=='0')return {};
+    for(size_t i=7;i<length-1;i++) {
+        if(text[i]<'0' || text[i]>'9')return {};
+        scale=scale*10+uint32_t(text[i]-'0');
+    }
+    return valid_scale(scale)?DurationConfig{kConfigMagic,uint32_t(text[5]-'0'),scale}:DurationConfig{};
 }
 inline float scaled_ratio(float original,const DurationConfig& config) {
     if(!valid_config(config) || !config.enabled || !std::isfinite(original) || original<0 || original>4) return original;

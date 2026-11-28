@@ -36,7 +36,7 @@ public final class AnimationSettingsTest {
     @Test
     public void invalidScalesFallBackToOriginalDuration() {
         float[] invalid = {Float.NaN, Float.POSITIVE_INFINITY, Float.NEGATIVE_INFINITY,
-                0f, -1f, 100f, 0.6f};
+                0f, -1f, 100f, 0.09f};
         for (float scale : invalid) {
             assertEquals(1f, AnimationSettings.sanitizeScale(scale), 0f);
             assertEquals(300, new AnimationSettings(true, scale).scaleDuration(300));

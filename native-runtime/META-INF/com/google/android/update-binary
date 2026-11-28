@@ -1,0 +1,18 @@
+#!/system/bin/sh
+# HyperDream root-manager entry, using Magisk's documented install_module interface.
+# KernelSU/APatch managers use their own compatible module installer.
+umask 022
+OUTFD="$2"
+ZIPFILE="$3"
+export OUTFD ZIPFILE
+if [ ! -f /data/adb/magisk/util_functions.sh ]; then
+  echo '! Install this module ZIP from a supported root manager, not recovery or an archive viewer.'
+  exit 1
+fi
+. /data/adb/magisk/util_functions.sh
+if [ "${MAGISK_VER_CODE:-0}" -lt 20400 ]; then
+  ui_print '! Magisk 20.4 or newer is required.'
+  exit 1
+fi
+install_module
+exit $?

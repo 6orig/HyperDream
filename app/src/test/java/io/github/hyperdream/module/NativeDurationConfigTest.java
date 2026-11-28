@@ -9,7 +9,7 @@ public final class NativeDurationConfigTest {
         assertTrue(command.contains("id -u"));
         assertTrue(command.contains("am get-current-user"));
         assertTrue(command.contains("test ! -L " + NativeHookReport.MODULE));
-        assertTrue(command.contains("versionCode=18"));
+        assertTrue(command.contains("versionCode=19"));
         assertTrue(command.contains("HDD1\\n1\\n1500\\n"));
         assertTrue(command.contains("chmod 600"));
         assertTrue(command.contains("mv -f"));
@@ -25,7 +25,7 @@ public final class NativeDurationConfigTest {
             assertTrue(NativeDurationConfig.command(false, scale).contains("HDD1\\n0\\n" + scale + "\\n"));
     }
     @Test(expected = IllegalArgumentException.class) public void arbitraryScaleRejectedBeforeShellCreation() {
-        NativeDurationConfig.command(true, 999);
+        NativeDurationConfig.command(true, 99);
     }
     @Test public void snapshotUsesValidatedDurationOnly() {
         AnimationSettings settings = new AnimationSettings(true, .75f, "smooth", true);

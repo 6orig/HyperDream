@@ -243,8 +243,8 @@ public final class MotionUiTest {
     public void materialNavigationClampsInvalidSavedDestinationAndUsesRealMenu() {
         StudioNavigationView navigation = activity.findViewById(R.id.studio_navigation);
         navigation.selectTab(999, false);
-        assertEquals(StudioNavigationView.DEVICE, navigation.getSelectedTab());
-        assertEquals(R.id.nav_device, navigation.getSelectedItemId());
+        assertEquals(StudioNavigationView.ICONS, navigation.getSelectedTab());
+        assertEquals(R.id.nav_icons, navigation.getSelectedItemId());
         navigation.selectTab(-5, false);
         assertEquals(StudioNavigationView.HOME, navigation.getSelectedTab());
     }
@@ -253,7 +253,7 @@ public final class MotionUiTest {
     @Test
     public void materialNavigationDestinationsAreLabeledAndActionable() {
         StudioNavigationView navigation = activity.findViewById(R.id.studio_navigation);
-        assertEquals(4, navigation.getMenu().size());
+        assertEquals(5, navigation.getMenu().size());
         assertEquals(activity.getString(R.string.tab_device), navigation.getMenu().findItem(R.id.nav_device).getTitle().toString());
         navigation.setSelectedItemId(R.id.nav_device);
         assertEquals(StudioNavigationView.DEVICE, navigation.getSelectedTab());
@@ -444,10 +444,10 @@ public final class MotionUiTest {
 
     @Test
     public void materialFourDestinationNavigationIncludesFingerprintPage() {
-        assertEquals("1.5.1-glass", BuildConfig.VERSION_NAME);
+        assertEquals("1.6-motion-lab", BuildConfig.VERSION_NAME);
         StudioNavigationView navigation = activity.findViewById(R.id.studio_navigation);
         assertTrue(navigation instanceof com.google.android.material.bottomnavigation.BottomNavigationView);
-        assertEquals(4, navigation.getMenu().size());
+        assertEquals(5, navigation.getMenu().size());
         navigation.selectTab(StudioNavigationView.FINGERPRINTS, false);
         assertEquals(View.VISIBLE, activity.findViewById(R.id.page_fingerprints).getVisibility());
         assertEquals(View.GONE, activity.findViewById(R.id.page_motion).getVisibility());

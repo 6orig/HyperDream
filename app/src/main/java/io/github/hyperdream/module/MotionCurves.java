@@ -9,7 +9,11 @@ final class MotionCurves {
 
     /** Null means preserve the caller's interpolator, not substitute a new default. */
     static TimeInterpolator create(String curve) {
-        switch (AnimationSettings.sanitizeCurve(curve)) {
+        String safe=AnimationSettings.sanitizeCurve(curve);
+        if(BezierCurve.validCustom(safe) || safe.startsWith("cubic_")) {
+            float[] p=BezierCurve.points(safe);return new PathInterpolator(p[0],p[1],p[2],p[3]);
+        }
+        switch (safe) {
             case AnimationSettings.CURVE_SMOOTH:
                 return new PathInterpolator(0.4f, 0f, 0.2f, 1f);
             case AnimationSettings.CURVE_EMPHASIZED:

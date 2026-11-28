@@ -29,7 +29,6 @@
     <TextView style="@style/StudioTitle" android:text="@string/personalization_heading" />
     <TextView style="@style/StudioBody" android:text="@string/personalization_scope" />
     <com.google.android.material.button.MaterialButton android:id="@+id/layout_preferences" style="@style/StudioButton" android:text="@string/personalization_open" />
-    <com.google.android.material.button.MaterialButton android:id="@+id/icon_studio" style="@style/StudioButton" android:text="@string/icon_packs_open" />
     <TextView style="@style/StudioTitle" android:layout_marginTop="24dp" android:text="@string/profiles_heading" />
     <TextView style="@style/StudioBody" android:text="@string/profiles_scope" />
     <com.google.android.material.button.MaterialButton android:id="@+id/motion_profiles" style="@style/StudioButton" android:text="@string/profiles_open" />
@@ -63,6 +62,7 @@
     <TextView style="@style/StudioBody" android:text="@string/native_duration_explanation" />
     <com.google.android.material.button.MaterialButton android:id="@+id/apply_native_duration" style="@style/StudioButton" android:text="@string/native_duration_apply" />
     <TextView android:id="@+id/native_duration_status" style="@style/StudioBody" android:text="@string/native_duration_idle" android:accessibilityLiveRegion="polite" />
+    <com.google.android.material.button.MaterialButton android:id="@+id/check_module_zip" style="@style/StudioButton" android:text="@string/module_zip_check" />
     <com.google.android.material.button.MaterialButton android:id="@+id/export_probe" style="@style/StudioButton" android:text="@string/export_probe" />
     <com.google.android.material.button.MaterialButton android:id="@+id/export_launcher" style="@style/StudioButton" android:text="@string/export_launcher" />
     <TextView style="@style/StudioBody" android:text="@string/export_explanation" />

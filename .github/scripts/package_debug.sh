@@ -27,20 +27,24 @@ name = f"HyperDream-NativeProbe-{os.environ['VERSION']}-{os.environ['REVISION']}
 with zipfile.ZipFile(source) as apk:
     assert apk.testzip() is None, 'APK contains a corrupt ZIP member'
     payload = apk.read('lib/arm64-v8a/libhyperdream_runtime.so')
-    for template in ('module.prop', 'customize.sh', 'zn_modules.txt', 'skip_mount', 'duration.conf'):
+    for template in ('module.prop', 'customize.sh', 'zn_modules.txt', 'skip_mount', 'duration.conf', 'META-INF/com/google/android/update-binary', 'META-INF/com/google/android/updater-script'):
         assert apk.read('assets/' + template) == Path('native-runtime', template).read_bytes(), 'Missing/mismatched in-app probe template'
 assert payload[:4] == b'\x7fELF', 'Missing native ELF payload'
 assert int.from_bytes(payload[18:20], 'little') == 183, 'Payload is not AArch64'
 with zipfile.ZipFile(dest / name, 'w', zipfile.ZIP_DEFLATED) as module:
-    for path in sorted(Path('native-runtime').iterdir()):
+    for path in sorted(Path('native-runtime').rglob('*')):
         if path.is_file():
             content = path.read_bytes()
             if path.name == 'module.prop':
                 content += f"\n# Build: {os.environ['REVISION']}\n".encode()
-            module.writestr(path.name, content)
+            module.writestr(path.relative_to('native-runtime').as_posix(), content)
     module.writestr('lib/arm64-v8a/libhyperdream_runtime.so', payload)
 with zipfile.ZipFile(dest / name) as check:
     assert check.testzip() is None, 'Native module contains a corrupt ZIP member'
+    assert check.read('META-INF/com/google/android/updater-script').strip() == b'#MAGISK'
+    assert b'install_module' in check.read('META-INF/com/google/android/update-binary')
+    assert check.read('duration.conf') == b'HDD1\n0\n1000\n'
+    assert 'module.prop' in check.namelist() and 'lib/arm64-v8a/libhyperdream_runtime.so' in check.namelist()
 print(f'Packaged and CRC-checked native module: {name}')
 PY
 NDK="$SDK_ROOT/ndk/27.2.12479018/toolchains/llvm/prebuilt/linux-x86_64/bin"

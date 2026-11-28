@@ -31,13 +31,12 @@ final class AnimationSettings {
     }
 
     static float sanitizeScale(float scale) {
-        if (scale == 0.5f || scale == 0.75f || scale == 1f || scale == 1.5f) {
-            return scale;
-        }
-        return 1f;
+        if (!Float.isFinite(scale) || scale < .1f || scale > 10f) return 1f;
+        return Math.round(scale * 1000f) / 1000f;
     }
 
     static String sanitizeCurve(String curve) {
+        if (BezierCurve.validCustom(curve) || "cubic_in".equals(curve) || "cubic_out".equals(curve) || "cubic_in_out".equals(curve)) return curve;
         if (CURVE_SMOOTH.equals(curve) || CURVE_EMPHASIZED.equals(curve)
                 || CURVE_LINEAR.equals(curve)) {
             return curve;

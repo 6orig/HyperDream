@@ -25,6 +25,10 @@ import java.util.concurrent.Executors;
 public final class MainActivity extends AppCompatActivity {
     private CompoundButton enableDuration;
     private RadioGroup durationPresets;
+    private GlassDurationSlider durationSlider;
+    private CurveEditorView curveGraph;
+    private String customCurve = "bezier:0.250,0.100,0.250,1.000";
+    private int iconScanGeneration;
     private CompoundButton enableSpring;
     private Slider springResponse;
     private Slider springDamping;
@@ -49,6 +53,23 @@ public final class MainActivity extends AppCompatActivity {
                 int kind = pendingExport; pendingExport = 0;
                 if (uri != null && kind != 0) exportSupport(uri, kind == 1);
             });
+    private final androidx.activity.result.ActivityResultLauncher<String[]> checkModuleDocument =
+        registerForActivityResult(new androidx.activity.result.contract.ActivityResultContracts.OpenDocument(), uri -> {
+            if(uri==null)return;
+            android.content.Context application=getApplicationContext();
+            restartWorker.execute(()->{
+                java.io.File file=null;String result;
+                try{
+                    file=java.io.File.createTempFile("check-module-",".zip",application.getCacheDir());
+                    try(java.io.InputStream in=application.getContentResolver().openInputStream(uri);java.io.FileOutputStream out=new java.io.FileOutputStream(file)){
+                        if(in==null)throw new java.io.IOException("Unavailable document");SupportArchive.copy(in,out,null,64L*1024*1024);
+                    }
+                    result=ModuleZipCheck.check(file);
+                }catch(java.io.IOException|RuntimeException failure){result="Unable to check selected file: "+failure.getClass().getSimpleName();}
+                finally{if(file!=null)file.delete();}
+                final String checked=result;runOnUiThread(()->{if(!isFinishing()&&!isDestroyed())new MaterialAlertDialogBuilder(this).setTitle(R.string.module_zip_check).setMessage(checked).setPositiveButton(android.R.string.ok,null).show();});
+            });
+        });
     private boolean binding;
     private final Runnable entrance = this::animateEntrance;
     private final Runnable restartStateChanged = () -> runOnUiThread(() -> {
@@ -76,6 +97,8 @@ public final class MainActivity extends AppCompatActivity {
             int[] restoredScrolls = savedInstanceState.getIntArray("page_scrolls");
             if (restoredScrolls != null && restoredScrolls.length == StudioNavigationView.TAB_COUNT) {
                 pageScrolls = restoredScrolls;
+            } else if (restoredScrolls != null && restoredScrolls.length == 4) {
+                System.arraycopy(restoredScrolls,0,pageScrolls,0,4);
             } else if (restoredScrolls != null && restoredScrolls.length == 3) {
                 pageScrolls[0] = restoredScrolls[0]; pageScrolls[1] = restoredScrolls[1];
                 pageScrolls[StudioNavigationView.DEVICE] = restoredScrolls[2];
@@ -84,6 +107,8 @@ public final class MainActivity extends AppCompatActivity {
         }
         enableDuration = findViewById(R.id.enable_duration);
         durationPresets = findViewById(R.id.duration_presets);
+        durationSlider = findViewById(R.id.duration_slider);
+        curveGraph = findViewById(R.id.curve_graph);
         configurationStatus = findViewById(R.id.configuration_status);
         curvePresets = findViewById(R.id.curve_presets);
         scaleDelays = findViewById(R.id.scale_delays);
@@ -155,7 +180,18 @@ public final class MainActivity extends AppCompatActivity {
         navigation.selectTab(initialTab, false);
         showPage(navigation.getSelectedTab(), false);
         enableDuration.setOnCheckedChangeListener((button, checked) -> save());
-        durationPresets.setOnCheckedChangeListener((group, checkedId) -> save());
+        durationPresets.setOnCheckedChangeListener((group, checkedId) -> {
+            if(binding || checkedId == -1) return;
+            float scale=checkedId==R.id.duration_fast?.5f:checkedId==R.id.duration_quick?.75f:checkedId==R.id.duration_relaxed?1.5f:1;
+            binding=true;durationSlider.setValue(scale);binding=false;save();
+        });
+        durationSlider.addOnChangeListener((slider,value,fromUser) -> {
+            ((TextView)findViewById(R.id.duration_value)).setText(getString(R.string.duration_slider_title,value));
+            if(fromUser && !binding){binding=true;durationPresets.clearCheck();binding=false;save();}
+        });
+        curveGraph.setListener(curve -> {
+            customCurve=curve;binding=true;curvePresets.check(R.id.curve_custom);binding=false;save();
+        });
         curvePresets.setOnCheckedChangeListener((group, checkedId) -> save());
         scaleDelays.setOnCheckedChangeListener((button, checked) -> save());
         findViewById(R.id.reset_settings).setOnClickListener(view -> {
@@ -184,6 +220,7 @@ public final class MainActivity extends AppCompatActivity {
                 StudioThemes.name(this, selectedTheme)));
         findViewById(R.id.choose_theme).setOnClickListener(view -> showThemeChoices());
         findViewById(R.id.apply_native_duration).setOnClickListener(view -> showNativeDurationConfirmation());
+        findViewById(R.id.check_module_zip).setOnClickListener(v->checkModuleDocument.launch(new String[]{"application/zip","application/vnd.android.package-archive","application/octet-stream"}));
         findViewById(R.id.export_probe).setOnClickListener(view -> showExportConsent(true));
         findViewById(R.id.export_launcher).setOnClickListener(view -> showExportConsent(false));
         CompoundButton opaqueGlass = findViewById(R.id.opaque_glass);
@@ -202,12 +239,55 @@ public final class MainActivity extends AppCompatActivity {
         findViewById(R.id.motion_profiles).setOnClickListener(view -> ProfileLibrary.show(this, () -> {
             bind(SettingsStore.read(this)); bindSpring(SettingsStore.readSpring(this)); showConfiguration(SettingsStore.read(this));
         }));
+        configureIconStyle();
         StudioAppearance.apply(this);
         studioMotion.bind(root);
         studioMotion.refresh(StudioAppearance.motion(this));
         if (savedInstanceState == null) {
             cardStack.post(entrance);
         }
+    }
+
+    private void configureIconStyle() {
+        android.widget.Spinner shapes=findViewById(R.id.icon_shape);
+        int selected=0;for(int i=0;i<IconStyle.SHAPES.length;i++)if(IconStyle.SHAPES[i].equals(IconStyle.shape(this)))selected=i;
+        shapes.setSelection(selected);
+        Slider size=findViewById(R.id.icon_size);size.setValue(IconStyle.size(this));
+        ((TextView)findViewById(R.id.icon_size_label)).setText(getString(R.string.icon_size_value,IconStyle.size(this)));
+        Runnable update=()->{
+            IconStyle.save(this,IconStyle.SHAPES[shapes.getSelectedItemPosition()],Math.round(size.getValue()));
+            ((IconStylePreviewView)findViewById(R.id.icon_style_preview)).refresh();
+            ((TextView)findViewById(R.id.icon_size_label)).setText(getString(R.string.icon_size_value,IconStyle.size(this)));
+        };
+        shapes.setOnItemSelectedListener(new android.widget.AdapterView.OnItemSelectedListener(){
+            public void onItemSelected(android.widget.AdapterView<?> parent,View view,int position,long id){update.run();}
+            public void onNothingSelected(android.widget.AdapterView<?> parent){}
+        });
+        size.addOnChangeListener((slider,value,fromUser)->{if(fromUser)update.run();});
+        findViewById(R.id.rescan_icon_packs).setOnClickListener(v->scanIconPacks());
+    }
+
+    private void scanIconPacks() {
+        int token=++iconScanGeneration;
+        TextView status=findViewById(R.id.icon_pack_scan_status);status.setText(R.string.icon_packs_scanning);
+        android.content.Context application=getApplicationContext();
+        restartWorker.execute(()->{
+            java.util.List<IconPackCatalog.Pack> found;
+            try{found=IconPackCatalog.discover(application);}catch(RuntimeException unavailable){found=java.util.Collections.emptyList();}
+            final java.util.List<IconPackCatalog.Pack> packs=found;
+            runOnUiThread(()->{
+                if(isFinishing()||isDestroyed()||token!=iconScanGeneration)return;
+                LinearLayout results=findViewById(R.id.icon_pack_results);results.removeAllViews();
+                status.setText(packs.isEmpty()?getString(R.string.icon_packs_empty):getString(R.string.icon_pack_count,packs.size()));
+                for(int i=0;i<Math.min(24,packs.size());i++){
+                    IconPackCatalog.Pack pack=packs.get(i);
+                    com.google.android.material.button.MaterialButton button=new com.google.android.material.button.MaterialButton(this);
+                    button.setText((IconPackCatalog.eatosFamily(pack.packageName)?"Eatos-family · ":"")+pack.name);button.setAllCaps(false);
+                    button.setOnClickListener(v->startActivity(new android.content.Intent(this,IconPackActivity.class).putExtra("pack",pack.packageName)));
+                    results.addView(button,new LinearLayout.LayoutParams(-1,-2));
+                }
+            });
+        });
     }
 
     private void showNativeDurationConfirmation() {
@@ -367,17 +447,17 @@ public final class MainActivity extends AppCompatActivity {
         activeTab = tab;
         if (navigation != null) { navigation.refreshBackdrop(); navigation.postDelayed(navigation::refreshBackdrop, 400); }
         ((TextView) findViewById(R.id.studio_heading)).setText(tab == StudioNavigationView.ANIMATOR
-                ? R.string.animator_hero : tab == StudioNavigationView.FINGERPRINTS ? R.string.fingerprint_hero
+                ? R.string.animator_hero : tab == StudioNavigationView.ICONS ? R.string.icons_hero : tab == StudioNavigationView.FINGERPRINTS ? R.string.fingerprint_hero
                 : tab == StudioNavigationView.DEVICE ? R.string.device_hero : R.string.glass_hero);
         ((TextView) findViewById(R.id.studio_caption)).setText(tab == StudioNavigationView.ANIMATOR
-                ? R.string.animator_caption : tab == StudioNavigationView.FINGERPRINTS ? R.string.fingerprint_caption
+                ? R.string.animator_caption : tab == StudioNavigationView.ICONS ? R.string.icons_caption : tab == StudioNavigationView.FINGERPRINTS ? R.string.fingerprint_caption
                 : tab == StudioNavigationView.DEVICE ? R.string.device_caption : R.string.glass_subtitle);
         preview.stop();
         fingerprintPreview.stop();
         int selected = tab == StudioNavigationView.ANIMATOR ? R.id.page_motion
                 : tab == StudioNavigationView.FINGERPRINTS ? R.id.page_fingerprints
-                : tab == StudioNavigationView.DEVICE ? R.id.page_setup : R.id.page_spring;
-        for (int id : new int[]{R.id.page_spring, R.id.page_motion, R.id.page_setup, R.id.page_features, R.id.page_fingerprints}) {
+                : tab == StudioNavigationView.DEVICE ? R.id.page_setup : tab == StudioNavigationView.ICONS ? R.id.page_icons : R.id.page_spring;
+        for (int id : new int[]{R.id.page_spring, R.id.page_motion, R.id.page_setup, R.id.page_features, R.id.page_fingerprints, R.id.page_icons}) {
             View page = findViewById(id);
             page.animate().cancel();
             boolean visible = id == selected || (tab == StudioNavigationView.DEVICE && id == R.id.page_features);
@@ -404,6 +484,7 @@ public final class MainActivity extends AppCompatActivity {
         };
         scroll.getViewTreeObserver().addOnPreDrawListener(pendingScrollRestore);
         if (animate) { StudioMotion.acknowledge(findViewById(R.id.studio_heading)); }
+        if(tab == StudioNavigationView.ICONS) scanIconPacks();
         refreshHookReport();
     }
 
@@ -538,7 +619,10 @@ public final class MainActivity extends AppCompatActivity {
         } else if (settings.durationScale == 1.5f) {
             selected = R.id.duration_relaxed;
         }
-        durationPresets.check(selected);
+        durationSlider.setValue(settings.durationScale);
+        ((TextView)findViewById(R.id.duration_value)).setText(getString(R.string.duration_slider_title,settings.durationScale));
+        if(settings.durationScale!=.5f && settings.durationScale!=.75f && settings.durationScale!=1 && settings.durationScale!=1.5f)durationPresets.clearCheck();
+        else durationPresets.check(selected);
         int curveId = R.id.curve_system;
         if (AnimationSettings.CURVE_SMOOTH.equals(settings.curve)) {
             curveId = R.id.curve_smooth;
@@ -547,23 +631,17 @@ public final class MainActivity extends AppCompatActivity {
         } else if (AnimationSettings.CURVE_LINEAR.equals(settings.curve)) {
             curveId = R.id.curve_linear;
         }
-        curvePresets.check(curveId);
+        if("cubic_in".equals(settings.curve))curveId=R.id.curve_cubic_in;
+        else if("cubic_out".equals(settings.curve))curveId=R.id.curve_cubic_out;
+        else if("cubic_in_out".equals(settings.curve))curveId=R.id.curve_cubic_in_out;
+        else if(BezierCurve.validCustom(settings.curve)){curveId=R.id.curve_custom;customCurve=settings.curve;}
+        curvePresets.check(curveId);curveGraph.setCurve(settings.curve);
         scaleDelays.setChecked(settings.scaleDelays);
         showConfiguration(settings);
         binding = false;
     }
 
-    private float selectedScale() {
-        int selected = durationPresets.getCheckedRadioButtonId();
-        if (selected == R.id.duration_fast) {
-            return 0.5f;
-        } else if (selected == R.id.duration_quick) {
-            return 0.75f;
-        } else if (selected == R.id.duration_relaxed) {
-            return 1.5f;
-        }
-        return 1f;
-    }
+    private float selectedScale() { return durationSlider.getValue(); }
 
     private String selectedCurve() {
         int selected = curvePresets.getCheckedRadioButtonId();
@@ -574,6 +652,10 @@ public final class MainActivity extends AppCompatActivity {
         } else if (selected == R.id.curve_linear) {
             return AnimationSettings.CURVE_LINEAR;
         }
+        if(selected==R.id.curve_cubic_in)return "cubic_in";
+        if(selected==R.id.curve_cubic_out)return "cubic_out";
+        if(selected==R.id.curve_cubic_in_out)return "cubic_in_out";
+        if(selected==R.id.curve_custom)return customCurve;
         return AnimationSettings.CURVE_SYSTEM;
     }
 
@@ -615,6 +697,7 @@ public final class MainActivity extends AppCompatActivity {
                 selectedCurve(), scaleDelays.isChecked());
         SettingsStore.write(this, settings);
         showConfiguration(settings);
+        curveGraph.setCurve(settings.curve);
         configurationStatus.setText(getString(R.string.config_saved,
                 configurationStatus.getText()));
         ((TextView) findViewById(R.id.motion_saved)).setText(R.string.saved_locally);

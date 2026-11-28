@@ -30,7 +30,7 @@ final class SupportExporter {
     }
     private static void probe(Context context, OutputStream destination) throws IOException {
         try (ZipOutputStream out = new ZipOutputStream(destination)) {
-            for (String name : new String[]{"module.prop", "customize.sh", "zn_modules.txt", "skip_mount", "duration.conf"}) {
+            for (String name : new String[]{"module.prop", "customize.sh", "zn_modules.txt", "skip_mount", "duration.conf", "META-INF/com/google/android/update-binary", "META-INF/com/google/android/updater-script"}) {
                 out.putNextEntry(new ZipEntry(name));
                 try (InputStream in = context.getAssets().open(name)) { SupportArchive.copy(in, out, null, 16384); }
                 if ("module.prop".equals(name)) out.write(("\n# Build: " + BuildConfig.BUILD_ID + "\n").getBytes(java.nio.charset.StandardCharsets.UTF_8));

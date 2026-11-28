@@ -27,10 +27,18 @@ final class IconPackCatalog {
             String pkg=info.activityInfo.packageName;
             packs.put(pkg,new Pack(info.loadLabel(pm).toString(),pkg));
         }
+        // Eatos packs also have older com.dtaf.alonso.* IDs. This is a discovery hint,
+        // not publisher/signature verification. Never execute a discovered package.
+        for(ResolveInfo info:pm.queryIntentActivities(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER),0)) {
+            if(info.activityInfo!=null && info.activityInfo.exported && info.activityInfo.enabled && eatosFamily(info.activityInfo.packageName)) {
+                String pkg=info.activityInfo.packageName;packs.putIfAbsent(pkg,new Pack(info.loadLabel(pm).toString(),pkg));
+            }
+        }
         List<Pack> result=new ArrayList<>(packs.values());
-        result.sort(Comparator.comparing(p -> p.name.toLowerCase(Locale.ROOT)));
+        result.sort(Comparator.<Pack,Boolean>comparing(p -> !eatosFamily(p.packageName)).thenComparing(p -> p.name.toLowerCase(Locale.ROOT)));
         return result;
     }
+    static boolean eatosFamily(String pkg){return pkg!=null&&(pkg.startsWith("com.eatos.")||pkg.startsWith("com.dtaf.alonso."));}
     static String normalize(String value) {
         if(value==null || value.length()>512 || !value.startsWith("ComponentInfo{") || !value.endsWith("}")) return null;
         ComponentName component=ComponentName.unflattenFromString(value.substring(14,value.length()-1));

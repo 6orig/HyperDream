@@ -1,0 +1,25 @@
+<resources>
+    <string name="duration_slider_title">Duration · %1$.2f×</string>
+    <string name="duration_slider_hint">0.10× is shorter/faster; 10× is longer/slower—not 10× speed. Drag the glass thumb, use the quick presets below, or use keyboard/accessibility controls. High multipliers can make Home feel stuck. This saves a setting; the native test still requires explicit Apply native duration and restart.</string>
+    <string name="duration_slider_access">Animation duration multiplier, 0.1 to 10 times</string>
+    <string name="curve_graph_title">Shape your motion</string>
+    <string name="curve_graph_hint">Drag the two numbered dots to design a cubic Bézier easing graph. X is time; Y is progress. Presets and custom graphs work in this preview and the guarded Java adapter only. Native Rust/Dart easing is NOT implemented. Keyboard: arrows move the selected point; Enter switches point. Screen reader: click switches point, forward/back adjusts its height.</string>
+    <string name="curve_graph_access">Easing graph. Selected point %1$d. Point one %2$.2f, %3$.2f; point two %4$.2f, %5$.2f.</string>
+    <string name="curve_time">Time →</string>
+    <string name="curve_cubic_in">Cubic in · accelerate</string>
+    <string name="curve_cubic_out">Cubic out · decelerate</string>
+    <string name="curve_cubic_in_out">Cubic in-out · balanced</string>
+    <string name="curve_custom">My curve · drag the dots</string>
+    <string name="tab_icons">Icons</string>
+    <string name="icons_hero">Your icons. Your shape.</string>
+    <string name="icons_caption">Pack discovery · shapes · glyph sizing</string>
+    <string name="icons_scope">Automatically scans installed supported packs when you open this tab; Eatos-family package IDs are prioritized (including older com.dtaf.alonso packs). Package names are a discovery hint, not verified authorship. Shape and size change the actual bitmap used for HyperDream-created shortcuts—not Xiaomi’s original icons, grid or app drawer. Pick a pack, preview a matched app and confirm its shortcut request.</string>
+    <string name="icon_style_preview">Live HyperDream app-icon shape and glyph-size preview</string>
+    <string name="icon_shape">Icon shape</string>
+    <string name="icon_size">Shortcut glyph size</string>
+    <string name="icon_size_value">Glyph size · %1$d%%</string>
+    <string-array name="icon_shapes"><item>Original silhouette</item><item>Circle</item><item>Rounded square</item><item>Squircle</item><item>Diamond</item><item>Hexagon</item></string-array>
+    <string name="icon_pack_count">%1$d installed candidates found. Eatos-family packages appear first. Tap a pack to read and preview its actual mappings. No pack is silently applied.</string>
+    <string name="phone_preview_access">Local portrait-phone animation simulation with a real HyperDream app icon. Not a recording or a claim that Home is hooked.</string>
+    <string name="module_zip_check">Check a downloaded APK / module ZIP</string>
+</resources>

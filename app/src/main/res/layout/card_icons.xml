@@ -1,0 +1,16 @@
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android" style="@style/StudioCard">
+<LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="20dp">
+    <TextView style="@style/StudioTitle" android:text="@string/icons_hero" />
+    <TextView style="@style/StudioBody" android:text="@string/icons_scope" />
+    <io.github.hyperdream.module.IconStylePreviewView android:id="@+id/icon_style_preview" android:layout_width="match_parent" android:layout_height="150dp" android:contentDescription="@string/icon_style_preview" />
+    <TextView style="@style/StudioBody" android:text="@string/icon_shape" />
+    <Spinner android:id="@+id/icon_shape" android:layout_width="match_parent" android:layout_height="56dp" android:entries="@array/icon_shapes" android:contentDescription="@string/icon_shape" />
+    <TextView android:id="@+id/icon_size_label" style="@style/StudioBody" />
+    <com.google.android.material.slider.Slider android:id="@+id/icon_size" android:layout_width="match_parent" android:layout_height="56dp" android:valueFrom="50" android:valueTo="120" android:stepSize="5" android:value="100" android:contentDescription="@string/icon_size" />
+    <TextView style="@style/StudioTitle" android:text="@string/icon_packs_title" />
+    <TextView android:id="@+id/icon_pack_scan_status" style="@style/StudioBody" android:accessibilityLiveRegion="polite" android:text="@string/icon_packs_scanning" />
+    <LinearLayout android:id="@+id/icon_pack_results" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" />
+    <com.google.android.material.button.MaterialButton android:id="@+id/rescan_icon_packs" style="@style/StudioButton" android:text="@string/icon_packs_scan" />
+    <com.google.android.material.button.MaterialButton android:id="@+id/icon_studio" style="@style/StudioButton" android:text="@string/icon_packs_open" />
+</LinearLayout>
+</com.google.android.material.card.MaterialCardView>

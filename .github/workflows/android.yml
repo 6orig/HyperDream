@@ -68,3 +68,41 @@ jobs:
           compression-level: 0
           path: build/distribution/
           if-no-files-found: error
+
+  publish-testing-downloads:
+    # Explicitly dispatched builds only. PRs cannot publish or receive a write token.
+    if: github.event_name == 'workflow_dispatch'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: HyperDream-debug-${{ github.sha }}
+          path: distribution
+      - name: Publish directly downloadable testing APK and module ZIP
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd distribution
+          sha256sum -c SHA256SUMS.txt
+          TAG="testing-${GITHUB_SHA:0:8}"
+          cat > RELEASE-NOTES.md <<'NOTES'
+          Debug-signed testing APK. Install the APK with Android's installer.
+          The separate NativeProbe ZIP is installed only through a compatible root manager, not recovery.
+          Do not give an APK or an outer Actions artifact ZIP to your root manager.
+          Native animation hooks are experimental and device-unverified; have root-module recovery access.
+          Icons use user-confirmed themed shortcuts, not global Xiaomi icon replacement.
+          See the repository's current testing notes and SHA256SUMS.txt.
+          NOTES
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" ./*.apk ./*.zip SHA256SUMS.txt BUILD-INFO.txt NATIVE-TESTING.md --clobber
+          else
+            gh release create "$TAG" ./*.apk ./*.zip SHA256SUMS.txt BUILD-INFO.txt NATIVE-TESTING.md \
+              --target "$GITHUB_SHA" --prerelease --title "HyperDream testing · ${GITHUB_SHA:0:8}" --notes-file RELEASE-NOTES.md
+          fi

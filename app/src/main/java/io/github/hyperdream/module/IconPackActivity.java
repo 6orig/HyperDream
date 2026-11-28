@@ -57,6 +57,8 @@ public final class IconPackActivity extends AppCompatActivity {
             status.setText(found.isEmpty()?getString(R.string.icon_packs_empty):getString(R.string.icon_packs_found,found.size()));
             list.setAdapter(new ArrayAdapter<>(this,android.R.layout.simple_list_item_1,found));
             list.setOnItemClickListener((p,v,pos,id)->load(found.get(pos)));
+            String requested=getIntent().getStringExtra("pack");
+            if(requested!=null){getIntent().removeExtra("pack");for(IconPackCatalog.Pack pack:found)if(pack.packageName.equals(requested)){load(pack);break;}}
         });});
     }
     private void load(IconPackCatalog.Pack pack){
@@ -91,7 +93,7 @@ public final class IconPackActivity extends AppCompatActivity {
     private void preview(AppIcon app){
         int token=generation;String pack=selectedPack;
         worker.execute(()->{
-            try{Bitmap bitmap=IconPackCatalog.icon(getApplicationContext(),pack,app.drawable);runOnUiThread(()->{
+            try{Bitmap source=IconPackCatalog.icon(getApplicationContext(),pack,app.drawable);Bitmap bitmap=IconStyle.render(source,IconStyle.shape(this),IconStyle.size(this));runOnUiThread(()->{
                 if(!alive(token))return;
                 ImageView image=new ImageView(this);image.setImageBitmap(bitmap);image.setAdjustViewBounds(true);image.setMaxHeight(dp(160));image.setPadding(dp(40),dp(24),dp(40),dp(24));
                 new MaterialAlertDialogBuilder(this).setTitle(app.label).setView(image).setMessage(R.string.icon_packs_pin_notice)

@@ -24,10 +24,15 @@ int main() {
     assert(scaled_ratio(1,DurationConfig{})==1);
     assert(scaled_ratio(1,{kConfigMagic,1,750})==.75f);
     assert(scaled_ratio(1,{0,1,750})==1);
-    assert(scaled_ratio(1,{kConfigMagic,1,999})==1);
+    assert(scaled_ratio(1,{kConfigMagic,1,99})==1);
     for(size_t n=0;n<std::strlen(text);n++)assert(parse_config(text,n).enabled==0);
-    for(const char* bad:{"HDD1\n1\n1500\nextra","HDD1\n2\n1500\n","HDD1\n1\n0\n","HDD1\n1\n999\n","HDD1\n1\n1500;id\n","HDD1\n1\nNaN\n"})
+    for(const char* bad:{"HDD1\n1\n1500\nextra","HDD1\n2\n1500\n","HDD1\n1\n0\n","HDD1\n1\n99\n","HDD1\n1\n1500;id\n","HDD1\n1\nNaN\n"})
         assert(parse_config(bad,std::strlen(bad)).enabled==0);
     assert(kDurationUpdater>=kExecRva && kDurationUpdater+sizeof(kUpdaterPrologue)<kExecRva+kExecSize);
     assert(kRatioField==16);
+    for(uint32_t scale=100;scale<=10000;scale++)assert(valid_scale(scale));
+    assert(!valid_scale(99)&&!valid_scale(10001));
+    assert(scaled_ratio(1,{kConfigMagic,1,10000})==10);
+    const char* max="HDD1\n1\n10000\n";assert(parse_config(max,std::strlen(max)).permille==10000);
+    const char* min="HDD1\n1\n100\n";assert(parse_config(min,std::strlen(min)).permille==100);
 }
