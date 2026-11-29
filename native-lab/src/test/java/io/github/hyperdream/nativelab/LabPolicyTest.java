@@ -23,4 +23,16 @@ public final class LabPolicyTest {
         assertFalse(ProbeEvidence.admits(evidence("",line),"1234abcd"));
         assertFalse(ProbeEvidence.admits(null,"1234abcd"));assertFalse(ProbeEvidence.admits(evidence("321",line),"local"));
     }
+    @Test public void installationInvocationAndWritesAreNotConflatedWithVisualSuccess() {
+        String prefix="build=1234abcd pid=321 stage=";
+        String installed=evidence("321",prefix+"DURATION_HOOK_INSTALLED scale=1500 visual_verified=0");
+        assertFalse(ProbeEvidence.admits(installed,"1234abcd"));
+        assertTrue(ProbeEvidence.describe(installed,"1234abcd").contains("NO updater invocation"));
+        String observed=evidence("321",prefix+"DURATION_CALL_OBSERVED calls=1 writes=0 visual_verified=0");
+        assertTrue(ProbeEvidence.describe(observed,"1234abcd").contains("no ratio-field write"));
+        String written=evidence("321",prefix+"DURATION_CALL_OBSERVED calls=2 writes=1 visual_verified=0");
+        assertTrue(ProbeEvidence.describe(written,"1234abcd").contains("NOT proof"));
+        assertFalse(ProbeEvidence.describe(written,"abcdef12").contains("writes observed"));
+    }
+
 }

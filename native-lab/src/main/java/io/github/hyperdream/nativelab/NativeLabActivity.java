@@ -47,7 +47,7 @@ public final class NativeLabActivity extends Activity {
     private void collect() {
         admitted=false;enabled(false);status.setText("Collecting bounded current-build/PID evidence…");android.content.Context app=getApplicationContext();
         worker.execute(()->{RootTask.Result r=RootTask.run(app,LabPolicy.REPORT);boolean match=r.code==0&&ProbeEvidence.admits(r.text,BuildConfig.BUILD_ID);
-            runOnUiThread(()->{if(isDestroyed()||isFinishing())return;admitted=match;status.setText((match?"Current-process exact profile matched in read-only mode. Experimental duration can now be explicitly prepared; no visual success implied.":"No admissible current-process probe. Keep detours OFF. Do not broaden scope or reinstall the old ZIP.")+"\nexit="+r.code+"\n"+r.text);enabled(true);});});
+            runOnUiThread(()->{if(isDestroyed()||isFinishing())return;admitted=match;status.setText((r.code==0?ProbeEvidence.describe(r.text,BuildConfig.BUILD_ID):"Root collection incomplete; no runtime state certified.")+"\nexit="+r.code+"\n"+r.text);enabled(true);});});
     }
     @Override protected void onDestroy(){worker.shutdown();super.onDestroy();}
 }
