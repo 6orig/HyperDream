@@ -4,7 +4,7 @@
 #include <atomic>
 
 namespace hdls {
-// No mutex/worker is constructed in the shared spawner, and no lock is held across OEM code.
+// No mutex/worker is constructed in the shared spawner, and no blocking lock is held across OEM code.
 // Only the admitted helper instance layout may be passed to the actual replacement.
 class DurationDetour {
 public:

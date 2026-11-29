@@ -43,8 +43,8 @@ jobs:
           done
       - name: Test isolated LSPosed detour backend (no phone mutation)
         run: |
-          g++ -std=c++17 -Wall -Wextra -Werror -fsanitize=address,undefined -pthread -Iapp/src/main/cpp -Inative-lab/src/main/cpp native-lab/src/main/cpp/duration_detour.cpp native-lab/src/test/cpp/native_lab_test.cpp -o /tmp/hd-ls-native-test
-          for mode in policy backend_failure no_continuation unit_scale null_backend null_target scale075 scale150 recursion concurrent; do
+          g++ -std=c++17 -Wall -Wextra -Werror -fsanitize=address,undefined -pthread -Iapp/src/main/cpp -Inative-lab/src/main/cpp -Inative-lab/src/test/cpp/stubs native-lab/src/main/cpp/duration_detour.cpp native-lab/src/main/cpp/native_entry.cpp native-lab/src/test/cpp/native_lab_test.cpp -ldl -o /tmp/hd-ls-native-test
+          for mode in entry policy backend_failure no_continuation unit_scale null_backend null_target scale075 scale150 recursion concurrent; do
             /tmp/hd-ls-native-test "$mode"
           done
       - uses: actions/cache@v4

@@ -42,7 +42,7 @@ Every setting change asks for a full manual device reboot. Saving config is not 
 
 ## Verification
 
-Host ASan/UBSan tests exercise the actual replacement under a mock backend: configuration/process rejection, backend errors, missing continuation, unit-scale refusal, null backend/target, both scale factors, zero/invalid values, null/misaligned objects, recursive calls and concurrent calls. JVM tests cover fixed root commands against isolated filesystem fixtures (including denial, wrong UID, symlinks/hardlinks and failed relabel), and current-build/PID evidence admission.
+Host ASan/UBSan tests compile the actual native initializer/callback against a logging shim, verify no hooks are installed at initialization or for a non-launcher process, and exercise the actual replacement under a mock backend: configuration/process rejection, backend errors, missing continuation, unit-scale refusal, null backend/target, both scale factors, zero/invalid values, null/misaligned objects, recursive calls and concurrent calls. JVM tests cover fixed root commands against isolated filesystem fixtures (including denial, wrong UID, symlinks/hardlinks and failed relabel), and current-build/PID evidence admission.
 
 CI compiles/tests/lints the separate APK; checks its native symbol, modern metadata, 16 KiB ELF/ZIP alignment, signature and ZIP CRCs. It deliberately does not upload/publish the lab APK as a recommended download. Main/recovery APK checks and rollback tests still run. `native-lab/build/` is ignored.
 

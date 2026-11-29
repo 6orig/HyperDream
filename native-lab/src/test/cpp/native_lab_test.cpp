@@ -9,6 +9,7 @@
 #include <string>
 #include <limits>
 using namespace hdls;
+extern "C" hdls::Loaded native_init(const hdls::NativeApi*);
 namespace {
 struct alignas(8) Helper { unsigned char prefix[16]{}; float ratio=0; };
 std::atomic<unsigned> originals{0};
@@ -35,6 +36,15 @@ void* target=reinterpret_cast<void*>(uintptr_t(0x1000));
 }
 int main(int argc,char** argv) {
     assert(argc==2);const std::string mode=argv[1];
+    if(mode=="entry") {
+        assert(native_init(nullptr)==nullptr);
+        NativeApi unsupported{3,hook,unhook};assert(native_init(&unsupported)==nullptr);
+        NativeApi incomplete{2,hook,nullptr};assert(native_init(&incomplete)==nullptr);
+        auto loaded=native_init(&api);assert(loaded);assert(installs==0);
+        // The actual entry/callback cannot be tricked into hooking a host/non-launcher by a library name.
+        loaded("libapp_launcher.so",nullptr);loaded(nullptr,nullptr);assert(installs==0);
+        assert(DurationDetour::instance.state()==DurationDetour::State::Fresh);return 0;
+    }
     if(mode=="policy") {
         assert(supported(&api));assert(!supported(nullptr));NativeApi invalid{3,hook,unhook};assert(!supported(&invalid));
         assert(!launcher("com.miui.home",13,10042,10042));
@@ -52,7 +62,12 @@ int main(int argc,char** argv) {
         for(const char* bad:{"", "HDL1\n3\n1500\n", "HDL1\n2\n10000\n", "HDL1\n2\n0750\n", "HDL1\n2\n750", "HDL1\n2\n750\ntrailing"}) {
             const auto c=parse(bad,std::strlen(bad),"1234abcd");assert(c.mode==0 && c.permille==1000);
         }
-        assert(parse("HDL2\n2\n1500\nabcdef12\n",21,"1234abcd").mode==0);
+        for(const char* bad:{"HDL2\n3\n1500\n1234abcd\n","HDL2\n2\n0750\n1234abcd\n","HDL2\n2\n9999\n1234abcd\n","HDL2\n2\n1500\nabcdef12\n"})
+            assert(parse(bad,std::strlen(bad),"1234abcd").mode==0);
+        const char* good="HDL2\n2\n1500\n1234abcd\n";
+        for(size_t length=0;length<std::strlen(good);length++)assert(parse(good,length,"1234abcd").mode==0);
+        assert(parse(good,std::strlen(good),nullptr).mode==0);
+        assert(parse(good,std::strlen(good),"1234ABCd").mode==0);
         assert(parse(nullptr,0,"1234abcd").mode==0);return 0;
     }
     auto& d=DurationDetour::instance;
