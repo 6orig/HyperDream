@@ -27,7 +27,7 @@ jobs:
             echo "::error title=Android SDK unavailable::Expected sdkmanager at $SDK_MANAGER on the ubuntu-latest runner."
             exit 1
           fi
-          if ! "$SDK_MANAGER" "platforms;android-35" "build-tools;35.0.0" > sdk-setup.log 2>&1; then
+          if ! "$SDK_MANAGER" "platforms;android-35" "build-tools;35.0.0" "ndk;27.2.12479018" "cmake;3.22.1" > sdk-setup.log 2>&1; then
             cat sdk-setup.log
             MESSAGE=$(tail -n 15 sdk-setup.log | tr '\n' ' ')
             echo "::error title=Android SDK setup failed::${MESSAGE//'%'/'%25'}"
@@ -41,6 +41,12 @@ jobs:
             g++ -std=c++17 -Wall -Wextra -Werror -fsanitize=address,undefined -Iapp/src/main/cpp "app/src/test/cpp/${name}_test.cpp" -o "/tmp/hd-${name}-test"
             "/tmp/hd-${name}-test"
           done
+      - name: Test isolated LSPosed detour backend (no phone mutation)
+        run: |
+          g++ -std=c++17 -Wall -Wextra -Werror -fsanitize=address,undefined -pthread -Iapp/src/main/cpp -Inative-lab/src/main/cpp native-lab/src/main/cpp/duration_detour.cpp native-lab/src/test/cpp/native_lab_test.cpp -o /tmp/hd-ls-native-test
+          for mode in policy backend_failure no_continuation unit_scale null_backend null_target scale075 scale150 recursion concurrent; do
+            /tmp/hd-ls-native-test "$mode"
+          done
       - uses: actions/cache@v4
         with:
           path: ~/.m2/repository/org/robolectric
@@ -50,7 +56,9 @@ jobs:
         shell: bash
         run: |
           set -o pipefail
-          ./gradlew --no-daemon :app:testDebugUnitTest :app:lintDebug :app:assembleDebug :recovery:lintDebug :recovery:assembleDebug 2>&1 | tee android-build.log
+          ./gradlew --no-daemon :app:testDebugUnitTest :app:lintDebug :app:assembleDebug :recovery:lintDebug :recovery:assembleDebug :native-lab:testDebugUnitTest :native-lab:lintDebug :native-lab:assembleDebug 2>&1 | tee android-build.log
+      - name: Verify isolated development native APK (not published)
+        run: python3 .github/scripts/verify_native_lab.py
       - name: Verify signing and package uniquely identified APK
         run: bash .github/scripts/package_debug.sh
       - name: Surface test and lint failures
@@ -64,6 +72,8 @@ jobs:
           path: |
             app/build/test-results/
             app/build/reports/
+            native-lab/build/test-results/
+            native-lab/build/reports/
             android-build.log
           if-no-files-found: ignore
       - uses: actions/upload-artifact@v4
