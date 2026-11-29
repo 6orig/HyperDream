@@ -8,6 +8,8 @@ final class LabPolicy {
         if(mode<0||mode>2||(permille!=750&&permille!=1000&&permille!=1500))throw new IllegalArgumentException();
         if(build==null||!build.matches("[0-9a-f]{8}"))throw new IllegalArgumentException();
         return "test \"$(id -u)\" = 0 || exit 77; test \"$(am get-current-user)\" = 0 || exit 78; "
+            +"for legacy in /data/adb/modules/hyperdream_runtime /data/adb/modules_update/hyperdream_runtime; do "
+            +"if test -e \"$legacy\" || test -L \"$legacy\"; then test -d \"$legacy\" && test ! -L \"$legacy\" && test -f \"$legacy/disable\" && test ! -L \"$legacy/disable\" || exit 88; fi; done; "
             +"base=/data/user/0/com.miui.home; dir="+DIRECTORY+"; "
             +"test -d \"$base\" && test ! -L \"$base\" && test -d \"$base/files\" && test ! -L \"$base/files\" || exit 79; "
             +"uid=$(stat -c %u \"$base\"); case \"$uid\" in ''|*[!0-9]*) exit 80;; esac; "

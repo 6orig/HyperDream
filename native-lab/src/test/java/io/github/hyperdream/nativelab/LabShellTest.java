@@ -18,8 +18,10 @@ public final class LabShellTest {
         tool("stat","if [ \"$2\" = %u ]; then case \"$3\" in \"$LAB_BASE\"|\"$LAB_BASE/files\") echo 10042;; *) echo 0;; esac; else /usr/bin/stat \"$@\"; fi");
     }
     private int run(int mode)throws Exception{
-        String c=LabPolicy.command(mode,1500,"1234abcd").replace("/data/user/0/com.miui.home",base.toString());
-        assertFalse(c.contains("/data/user/0/"));ProcessBuilder b=new ProcessBuilder("sh","-c",c).redirectErrorStream(true);
+        String c=LabPolicy.command(mode,1500,"1234abcd").replace("/data/user/0/com.miui.home",base.toString())
+            .replace("/data/adb/modules/hyperdream_runtime",temp.getRoot().toPath().resolve("legacy").toString())
+            .replace("/data/adb/modules_update/hyperdream_runtime",temp.getRoot().toPath().resolve("legacy-update").toString());
+        assertFalse(c.contains("/data/user/0/"));assertFalse(c.contains("/data/adb/"));ProcessBuilder b=new ProcessBuilder("sh","-c",c).redirectErrorStream(true);
         b.environment().put("PATH",tools+":"+System.getenv("PATH"));b.environment().put("LAB_BASE",base.toString());
         Process p=b.start();assertTrue(p.waitFor(5,TimeUnit.SECONDS));String text=new String(p.getInputStream().readAllBytes(),StandardCharsets.UTF_8);
         if(p.exitValue()==0)assertTrue(text.contains(LabPolicy.SAVED));return p.exitValue();
@@ -28,6 +30,11 @@ public final class LabShellTest {
         Path original=files.resolve("home-layout");write(original,"preserve");
         for(int mode:new int[]{1,2,0}){assertEquals(0,run(mode));assertEquals("HDL2\n"+mode+"\n1500\n1234abcd\n",read(dir.resolve("duration.conf")));}
         assertEquals("preserve",read(original));
+    }
+    @Test public void oldNativeModuleMustAlreadyBeDisabled()throws Exception{
+        Path legacy=Files.createDirectory(temp.getRoot().toPath().resolve("legacy"));assertEquals(88,run(2));assertFalse(Files.exists(dir));
+        write(legacy.resolve("disable"),"");assertEquals(0,run(1));
+        Files.createDirectory(temp.getRoot().toPath().resolve("legacy-update"));assertEquals(88,run(2));
     }
     @Test public void noRootNoDirectory()throws Exception{tool("id","echo 2000");assertEquals(77,run(2));assertFalse(Files.exists(dir));}
     @Test public void wrongPackageUidNoDirectory()throws Exception{tool("cmd","echo 'package:com.miui.home uid:10043'");assertEquals(81,run(2));assertFalse(Files.exists(dir));}

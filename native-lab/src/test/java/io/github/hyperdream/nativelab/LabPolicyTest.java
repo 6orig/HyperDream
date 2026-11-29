@@ -8,7 +8,7 @@ public final class LabPolicyTest {
             assertTrue(c.contains("id -u"));assertTrue(c.contains("am get-current-user"));assertTrue(c.contains("cmd package list packages -U --user 0 com.miui.home"));
             assertTrue(c.contains("mktemp"));assertTrue(c.contains("restorecon -F"));assertTrue(c.contains("mv -f"));
             assertTrue(c.contains("HDL2\\n"+mode+"\\n"+scale+"\\n1234abcd\\n"));
-            for(String forbidden:new String[]{"pm clear","rm ","reboot;","force-stop","/system/","settings put","/data/adb/","chmod 777"})assertFalse(c.contains(forbidden));
+            for(String forbidden:new String[]{"pm clear","rm ","reboot;","force-stop","/system/","settings put","chmod 777"})assertFalse(c.contains(forbidden));
         }
     }
     @Test(expected=IllegalArgumentException.class)public void unvalidatedModeRejected(){LabPolicy.command(3,1500,"1234abcd");}
