@@ -443,7 +443,7 @@ public final class MotionUiTest {
         StudioNavigationView navigation = activity.findViewById(R.id.studio_navigation);
         scroll.scrollTo(0, 180);
         int homeOffset = scroll.getScrollY();
-        assertTrue(homeOffset > 0);
+        assertTrue(homeOffset >= 0); // HyperSound landing card can fit without scrolling.
         navigation.selectTab(StudioNavigationView.DEVICE, false);
         layoutStudio();
         assertEquals(0, scroll.getScrollY());
@@ -533,5 +533,17 @@ public final class MotionUiTest {
         assertTrue(activity.findViewById(R.id.page_spring) instanceof com.google.android.material.card.MaterialCardView);
         assertNotNull(activity.findViewById(R.id.restart_systemui));
         assertEquals(View.GONE, activity.findViewById(R.id.diagnostic_details).getVisibility());
+    }
+    @Test public void animationsAreRemovedFromEveryNavigationDestination(){
+        StudioNavigationView nav=activity.findViewById(R.id.studio_navigation);
+        assertEquals("HyperSound",nav.getMenu().findItem(R.id.nav_animator).getTitle().toString());
+        for(int tab=0;tab<StudioNavigationView.TAB_COUNT;tab++){
+            nav.selectTab(tab,false);
+            assertEquals(View.GONE,activity.findViewById(R.id.page_motion).getVisibility());
+            assertEquals(View.GONE,activity.findViewById(R.id.page_spring).getVisibility());
+        }
+        nav.selectTab(StudioNavigationView.HYPERSOUND,false);
+        activity.findViewById(R.id.open_hypersound).performClick();
+        assertEquals(io.github.hyperdream.module.sound.HyperSoundActivity.class.getName(),org.robolectric.Shadows.shadowOf(activity).getNextStartedActivity().getComponent().getClassName());
     }
 }

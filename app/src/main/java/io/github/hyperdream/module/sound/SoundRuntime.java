@@ -38,7 +38,7 @@ final class SoundRuntime {
     }
     static boolean permitted(){try{Context c=context;if(c==null)return false;AudioManager audio=c.getSystemService(AudioManager.class);NotificationManager dnd=c.getSystemService(NotificationManager.class);
         int current=(Integer)de.robv.android.xposed.XposedHelpers.callStaticMethod(android.app.ActivityManager.class,"getCurrentUser");
-        return current==0&&audio!=null&&dnd!=null&&audio.getStreamVolume(AudioManager.STREAM_SYSTEM)>0&&audio.getRingerMode()==AudioManager.RINGER_MODE_NORMAL&&dnd.getCurrentInterruptionFilter()==NotificationManager.INTERRUPTION_FILTER_ALL;
+        return audio!=null&&dnd!=null&&SoundPolicy.playbackAllowed(audio.getRingerMode(),dnd.getCurrentInterruptionFilter(),audio.getStreamVolume(AudioManager.STREAM_SYSTEM),current);
     }catch(RuntimeException unavailable){return false;}}
     static boolean configured(SoundEvent event){return event!=null&&ready.containsKey(event)&&permitted();}
     static boolean play(SoundEvent event){if(!configured(event))return false;

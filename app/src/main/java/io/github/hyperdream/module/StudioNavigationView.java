@@ -16,7 +16,9 @@ import com.google.android.material.bottomnavigation.BottomNavigationView;
 
 /** Accessible Material destinations on a compact, bounded floating surface in every theme. */
 public final class StudioNavigationView extends BottomNavigationView {
-    public static final int HOME = 0, ANIMATOR = 1, FINGERPRINTS = 2, DEVICE = 3, ICONS = 4, TAB_COUNT = 5;
+    public static final int HYPERSOUND = 1;
+    /** Historical ordinal retained for saved navigation state; this destination is HyperSound now. */
+    public static final int HOME = 0, ANIMATOR = HYPERSOUND, FINGERPRINTS = 2, DEVICE = 3, ICONS = 4, TAB_COUNT = 5;
     private static final int[] IDS = {R.id.nav_home, R.id.nav_animator, R.id.nav_fingerprints, R.id.nav_device, R.id.nav_icons};
     public interface OnTabSelectedListener { void onTabSelected(int tab); }
 

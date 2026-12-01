@@ -14,7 +14,8 @@ public final class HyperSoundActivity extends Activity {
     private final ExecutorService worker=Executors.newSingleThreadExecutor();
     @Override public void onCreate(Bundle state){super.onCreate(state);
         if(state!=null)pending=SoundEvent.named(state.getString("pending"));
-        ScrollView scroll=new ScrollView(this);LinearLayout root=new LinearLayout(this);root.setOrientation(1);root.setPadding(24,48,24,48);scroll.addView(root);setContentView(scroll);
+        ScrollView scroll=new ScrollView(this);LinearLayout root=new LinearLayout(this);root.setOrientation(LinearLayout.VERTICAL);int pad=Math.round(20*getResources().getDisplayMetrics().density);root.setPadding(pad,pad,pad,pad);scroll.addView(root);setContentView(scroll);
+        scroll.setOnApplyWindowInsetsListener((v,insets)->{android.graphics.Insets bars=insets.getInsets(android.view.WindowInsets.Type.systemBars()|android.view.WindowInsets.Type.displayCutout());root.setPadding(pad+bars.left,pad+bars.top,pad+bars.right,pad+bars.bottom);return insets;});
         text(root,"HyperSound",28);
         text(root,"Experimental sound-only Xposed hooks. Scope: System Framework (android), System UI, NFC; Camera is optional for Java MediaActionSound. Reboot after enabling the module or changing clips. No animation hooks are installed.\n\nSilent/vibrate, Do Not Disturb and camera sound enforcement take precedence. Boot/screen/fingerprint are extra cues, not replacements for security logic. A configured clip is not proof an OEM trigger is hooked. Unsupported routes keep the original audio.",16);
         Switch master=new Switch(this);master.setText("Enable HyperSound (default off)");master.setChecked(SoundStore.prefs(this).getBoolean("enabled",false));root.addView(master);

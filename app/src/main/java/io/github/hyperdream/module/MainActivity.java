@@ -243,6 +243,7 @@ public final class MainActivity extends AppCompatActivity {
         findViewById(R.id.restart_systemui).setOnClickListener(view -> showSystemUiConfirmation());
         findViewById(R.id.layout_preferences).setOnClickListener(view -> StudioAppearance.dialog(this));
         findViewById(R.id.icon_studio).setOnClickListener(view -> startActivity(new android.content.Intent(this, IconPackActivity.class)));
+        findViewById(R.id.motion_profiles).setVisibility(View.GONE);
         findViewById(R.id.motion_profiles).setOnClickListener(view -> ProfileLibrary.show(this, () -> {
             bind(SettingsStore.read(this)); bindSpring(SettingsStore.readSpring(this)); showConfiguration(SettingsStore.read(this));
         }));

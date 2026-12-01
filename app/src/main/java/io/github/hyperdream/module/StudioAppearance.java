@@ -50,7 +50,7 @@ final class StudioAppearance {
             heading.setTypeface(Typeface.create(apple?"sans-serif":coloros?"sans-serif-medium":"sans-serif",Typeface.BOLD));
             heading.setTextSize((apple?36:coloros?40:32)*font);
             heading.setPadding(0,dp(a,apple?16:24),0,dp(a,8));
-            for(int id:new int[]{R.id.page_setup,R.id.page_motion,R.id.page_spring,R.id.page_fingerprints,R.id.page_features,R.id.page_icons}){
+            for(int id:new int[]{R.id.page_hypersound,R.id.page_setup,R.id.page_motion,R.id.page_spring,R.id.page_fingerprints,R.id.page_features,R.id.page_icons}){
                 MaterialCardView card=a.findViewById(id);card.setRadius(dp(a,apple?12:coloros?32:20));
                 if(apple||coloros)groupSections(a,card,apple);
             }

@@ -27,6 +27,7 @@ public final class HyperSoundHooks {
                 if(uri==null||SoundPolicy.AUTHORITY.equals(uri.getAuthority()))continue;
                 SoundEvent event=SoundPolicy.file(uri.getPath());
                 Integer usage=USAGES.get(p.thisObject);
+                if(!SoundPolicy.fileUsageAllowed(usage))continue;
                 if(event==null&&usage!=null&&usage==AudioAttributes.USAGE_NOTIFICATION)event=SoundEvent.NOTIFICATION;
                 // All shutter-like paths preserve enforced camera sound policy.
                 if(event==SoundEvent.SCREENSHOT && cameraEnforced(p.thisObject))continue;
@@ -62,6 +63,7 @@ public final class HyperSoundHooks {
     private static void sourceBefore(XC_MethodHook.MethodHookParam p){
         Uri uri=(Uri)p.args[1];if(SoundPolicy.AUTHORITY.equals(uri.getAuthority()))return;
         SoundEvent event=SoundPolicy.file(uri.getPath());Integer usage=USAGES.get(p.thisObject);
+        if(!SoundPolicy.fileUsageAllowed(usage))return;
         if(event==null&&usage!=null&&usage==AudioAttributes.USAGE_NOTIFICATION)event=SoundEvent.NOTIFICATION;
         if(event==SoundEvent.SCREENSHOT&&cameraEnforced(p.thisObject))return;
         if(SoundRuntime.configured(event))p.args[1]=SoundRuntime.uri(event);

@@ -12,6 +12,8 @@ public final class SoundPolicy {
         if(packages!=null)for(String p:packages)if("com.android.systemui".equals(p)||"com.android.nfc".equals(p)||"com.android.camera".equals(p))return true;
         return false;
     }
+    public static boolean playbackAllowed(int ringer,int filter,int systemVolume,int currentUser){return ringer==2&&filter==1&&systemVolume>0&&currentUser==0;}
+    public static boolean fileUsageAllowed(Integer usage){return usage==null||usage==0||usage==13||usage==5;}
     public static SoundEvent effect(int id){if(id==0)return SoundEvent.TOUCH;if(id>=5&&id<=9)return SoundEvent.KEYBOARD;return null;}
     public static SoundEvent file(String path){
         if(path==null)return null;
