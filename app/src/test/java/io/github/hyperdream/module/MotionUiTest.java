@@ -148,7 +148,8 @@ public final class MotionUiTest {
 
     @Test
     public void tabsExposeRealPagesAndBuildIdentity() {
-        assertEquals(View.VISIBLE, activity.findViewById(R.id.page_spring).getVisibility());
+        assertEquals(View.VISIBLE, activity.findViewById(R.id.page_hypersound).getVisibility());
+        assertEquals(View.GONE, activity.findViewById(R.id.page_spring).getVisibility());
         assertEquals(View.GONE, activity.findViewById(R.id.page_setup).getVisibility());
         ((StudioNavigationView) activity.findViewById(R.id.studio_navigation))
                 .selectTab(StudioNavigationView.DEVICE, false);
@@ -279,7 +280,8 @@ public final class MotionUiTest {
     public void android12InflatesMaterialYouAndCanNavigate() {
         StudioNavigationView navigation = activity.findViewById(R.id.studio_navigation);
         navigation.selectTab(StudioNavigationView.ANIMATOR, false);
-        assertEquals(View.VISIBLE, activity.findViewById(R.id.page_motion).getVisibility());
+        assertEquals(View.VISIBLE, activity.findViewById(R.id.page_hypersound).getVisibility());
+        assertEquals(View.GONE, activity.findViewById(R.id.page_motion).getVisibility());
         assertTrue(activity.findViewById(R.id.enable_duration) instanceof com.google.android.material.materialswitch.MaterialSwitch);
     }
 
@@ -396,7 +398,8 @@ public final class MotionUiTest {
                 .selectTab(StudioNavigationView.ANIMATOR, false);
         assertEquals(activity.getString(R.string.animator_hero),
                 ((android.widget.TextView) activity.findViewById(R.id.studio_heading)).getText().toString());
-        assertEquals(View.VISIBLE, activity.findViewById(R.id.page_motion).getVisibility());
+        assertEquals(View.VISIBLE, activity.findViewById(R.id.page_hypersound).getVisibility());
+        assertEquals(View.GONE, activity.findViewById(R.id.page_motion).getVisibility());
         assertEquals(View.GONE, setup.getVisibility());
     }
 
@@ -457,7 +460,7 @@ public final class MotionUiTest {
 
     @Test
     public void materialFourDestinationNavigationIncludesFingerprintPage() {
-        assertEquals("1.6.1-recovery", BuildConfig.VERSION_NAME);
+        assertEquals("1.7-hypersound", BuildConfig.VERSION_NAME);
         StudioNavigationView navigation = activity.findViewById(R.id.studio_navigation);
         assertTrue(navigation instanceof com.google.android.material.bottomnavigation.BottomNavigationView);
         assertEquals(5, navigation.getMenu().size());

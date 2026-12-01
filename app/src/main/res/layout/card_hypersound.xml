@@ -1,0 +1,9 @@
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android" style="@style/StudioCard">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="20dp">
+        <TextView style="@style/StudioTitle" android:text="HyperSound" />
+        <TextView style="@style/StudioBody" android:text="Replace short system sounds with your own audio clips. Animation pages and launcher animation injection have been removed from navigation and module entry. Launcher recovery remains available in Device." />
+        <com.google.android.material.button.MaterialButton android:id="@+id/open_hypersound" style="@style/StudioButton" android:text="Open HyperSound controls" />
+        <TextView style="@style/StudioBody" android:text="Sound-only scope: System Framework, System UI and NFC; optional Camera. Default off. Import clips, enable only the events you want, then reboot manually. Supports selected Java audio triggers—not universal native sound interception. OEM paths may be unavailable." />
+        <TextView style="@style/StudioBody" android:text="Lock, unlock, screen on/off, fingerprint outcome cues, boot-complete cue, low battery, screenshot, charging, notification, touch, keyboard and NFC adapters are implemented with limitations. Dedicated volume, low storage and universal error sound adapters are not implemented. Camera restrictions, silent mode and Do Not Disturb are respected." />
+    </LinearLayout>
+</com.google.android.material.card.MaterialCardView>

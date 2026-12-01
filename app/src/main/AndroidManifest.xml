@@ -6,6 +6,8 @@
         <intent><action android:name="com.novalauncher.THEME" /></intent>
         <intent><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent>
         <package android:name="com.miui.home" />
+        <package android:name="com.android.nfc" />
+        <package android:name="com.android.camera" />
         <package android:name="com.android.systemui" />
         <intent>
             <action android:name="android.intent.action.MAIN" />
@@ -28,6 +30,7 @@
             </intent-filter>
         </activity>
 
+        <activity android:name=".sound.HyperSoundActivity" android:exported="false" />
         <activity android:name=".IconPackActivity" android:exported="false" />
         <activity android:name=".IconLaunchActivity" android:exported="true" android:excludeFromRecents="true" android:noHistory="true" android:theme="@android:style/Theme.NoDisplay" />
 

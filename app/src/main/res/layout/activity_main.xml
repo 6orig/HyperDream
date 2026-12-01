@@ -73,6 +73,7 @@
             <TextView android:id="@+id/studio_caption" style="@style/StudioBody" android:text="@string/glass_subtitle" />
 
             <include android:id="@+id/page_spring" layout="@layout/card_spring" />
+            <include android:id="@+id/page_hypersound" layout="@layout/card_hypersound" />
             <include android:id="@+id/page_motion" layout="@layout/card_motion" />
             <include android:id="@+id/page_fingerprints" layout="@layout/card_fingerprints" />
             <include android:id="@+id/page_icons" layout="@layout/card_icons" />

@@ -222,6 +222,7 @@ public final class MainActivity extends AppCompatActivity {
         ((TextView) findViewById(R.id.theme_summary)).setText(getString(R.string.themes_current,
                 StudioThemes.name(this, selectedTheme)));
         findViewById(R.id.choose_theme).setOnClickListener(view -> showThemeChoices());
+        findViewById(R.id.open_hypersound).setOnClickListener(v->startActivity(new android.content.Intent(this,io.github.hyperdream.module.sound.HyperSoundActivity.class)));
         findViewById(R.id.recover_launcher).setOnClickListener(view -> showRecoveryConfirmation());
         findViewById(R.id.export_probe).setEnabled(!NativeSafety.PAUSED);
         findViewById(R.id.apply_native_duration).setEnabled(!NativeSafety.PAUSED);
@@ -486,10 +487,10 @@ public final class MainActivity extends AppCompatActivity {
                 : tab == StudioNavigationView.DEVICE ? R.string.device_caption : R.string.glass_subtitle);
         preview.stop();
         fingerprintPreview.stop();
-        int selected = tab == StudioNavigationView.ANIMATOR ? R.id.page_motion
+        int selected = tab == StudioNavigationView.ANIMATOR ? R.id.page_hypersound
                 : tab == StudioNavigationView.FINGERPRINTS ? R.id.page_fingerprints
-                : tab == StudioNavigationView.DEVICE ? R.id.page_setup : tab == StudioNavigationView.ICONS ? R.id.page_icons : R.id.page_spring;
-        for (int id : new int[]{R.id.page_spring, R.id.page_motion, R.id.page_setup, R.id.page_features, R.id.page_fingerprints, R.id.page_icons}) {
+                : tab == StudioNavigationView.DEVICE ? R.id.page_setup : tab == StudioNavigationView.ICONS ? R.id.page_icons : R.id.page_hypersound;
+        for (int id : new int[]{R.id.page_hypersound, R.id.page_spring, R.id.page_motion, R.id.page_setup, R.id.page_features, R.id.page_fingerprints, R.id.page_icons}) {
             View page = findViewById(id);
             page.animate().cancel();
             boolean visible = id == selected || (tab == StudioNavigationView.DEVICE && id == R.id.page_features);

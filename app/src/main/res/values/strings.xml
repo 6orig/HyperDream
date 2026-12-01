@@ -6,7 +6,7 @@
     <string name="development_status">Early development</string>
     <string name="status_details">The Animator tab targets standard Android setters. The Spring tab separately targets a guarded Java launcher spring-provider API. Neither can control native-only HyperOS transitions. No HyperOS 4 device has been verified.</string>
     <string name="setup_heading">Launcher setup</string>
-    <string name="setup_details">1. Install and enable HyperDream in LSPosed.\n\n2. Select only the Xiaomi launcher (com.miui.home) in its scope.\n\n3. Reboot your test device.\n\n4. Check LSPosed logs for the HyperDream diagnostic message.</string>
+    <string name="setup_details">HyperSound: enable HyperDream in LSPosed, select System Framework (android), System UI and NFC. Camera is optional for Java shutter audio. Reboot manually. The old launcher animation hooks are removed; do not install NativeProbe ZIPs.</string>
     <string name="activation_notice">Settings save on this device. Saved settings do not confirm that the launcher applied them.</string>
     <string name="safety_notice">Test on a device you can recover. Disable HyperDream in LSPosed and reboot if problems occur.</string>
     <string name="enable_duration">Use animator settings · Experimental</string>
@@ -77,7 +77,7 @@ Independent project. Not affiliated with Xiaomi or Samsung.</string>
     <string name="build_identity">v%1$s · build %2$s</string>
     <string name="nav_home">Home</string>
     <string name="navigation_description">Navigation: Home, Animator, Fingerprints, Device.</string>
-    <string name="tab_motion">Animator</string>
+    <string name="tab_motion">HyperSound</string>
     <string name="tab_device">Device</string>
     <string name="spring_title">Spring studio</string>
     <string name="spring_explanation">Adjust response and bounce for supported app opening and closing animations.</string>
@@ -115,10 +115,13 @@ Independent project. Not affiliated with Xiaomi or Samsung.</string>
     <string name="copy_hook_diagnostics">Copy diagnostic report</string>
     <string name="diagnostics_copied">Report copied. Paste it into the chat.</string>
     <string-array name="xposed_scope">
-        <item>com.miui.home</item>
+        <item>android</item>
+        <item>com.android.systemui</item>
+        <item>com.android.nfc</item>
+        <item>com.android.camera</item>
     </string-array>
-    <string name="animator_hero">Find your flow.</string>
-    <string name="animator_caption">Preview a new rhythm. Keep the one that feels right.</string>
+    <string name="animator_hero">Make it sound like you.</string>
+    <string name="animator_caption">System sound customization, with explicit compatibility limits.</string>
     <string name="device_hero">Your setup, clearly.</string>
     <string name="device_caption">Build details, launcher setup, and honest compatibility reports.</string>
     <string name="experimental_short">Experimental · launcher compatibility and visible effects are unverified. The native duration test needs separate installation and explicit configuration.</string>

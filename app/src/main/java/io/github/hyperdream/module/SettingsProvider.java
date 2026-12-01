@@ -17,6 +17,15 @@ public final class SettingsProvider extends ContentProvider {
 
     @Override
     public Bundle call(String method, String arg, Bundle extras) {
+        if (io.github.hyperdream.module.sound.SoundPolicy.METHOD.equals(method)
+                || io.github.hyperdream.module.sound.SoundPolicy.REPORT.equals(method)) {
+            enforceSoundReader();
+            if(io.github.hyperdream.module.sound.SoundPolicy.METHOD.equals(method))return io.github.hyperdream.module.sound.SoundStore.snapshot(providerContext());
+            String text=extras==null?null:extras.getString("text");
+            if(text!=null&&text.length()<=12000)io.github.hyperdream.module.sound.SoundStore.prefs(providerContext()).edit()
+                .putString("last_report","uid="+Binder.getCallingUid()+" time="+System.currentTimeMillis()+"\n"+text).apply();
+            return Bundle.EMPTY;
+        }
         if (StartupReports.METHOD_REPORT.equals(method)) {
             enforceLauncherReporter();
             StartupReports.record(providerContext(), extras);
@@ -42,6 +51,22 @@ public final class SettingsProvider extends ContentProvider {
         result.putFloat(SpringSettings.KEY_RESPONSE, spring.responseMultiplier);
         result.putFloat(SpringSettings.KEY_DAMPING, spring.damping);
         return result;
+    }
+
+    private void enforceSoundReader() {
+        int uid=Binder.getCallingUid();
+        if(!io.github.hyperdream.module.sound.SoundPolicy.reader(uid,Process.myUid(),providerContext().getPackageManager().getPackagesForUid(uid)))
+            throw new SecurityException("HyperSound scoped UID required");
+    }
+    @Override public android.os.ParcelFileDescriptor openFile(Uri uri,String mode) throws java.io.FileNotFoundException {
+        enforceSoundReader();
+        if(!"r".equals(mode)||!AnimationSettings.AUTHORITY.equals(uri.getAuthority())||uri.getPathSegments().size()!=2||!"hypersound".equals(uri.getPathSegments().get(0)))
+            throw new java.io.FileNotFoundException("Read-only sound endpoint");
+        io.github.hyperdream.module.sound.SoundEvent event=io.github.hyperdream.module.sound.SoundEvent.named(uri.getLastPathSegment());
+        if(event==null||!event.implemented())throw new java.io.FileNotFoundException("Unknown sound");
+        java.io.File file=io.github.hyperdream.module.sound.SoundStore.file(providerContext(),event);
+        if(!file.isFile()||file.length()>2*1024*1024)throw new java.io.FileNotFoundException("No clip");
+        return android.os.ParcelFileDescriptor.open(file,android.os.ParcelFileDescriptor.MODE_READ_ONLY);
     }
 
     private android.content.Context providerContext() {
