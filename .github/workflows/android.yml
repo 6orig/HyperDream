@@ -1,0 +1,140 @@
+name: Android
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+      # ubuntu-latest already provides Android SDK command-line tools.
+      - name: Install Android SDK packages
+        shell: bash
+        run: |
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          SDK_MANAGER="$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager"
+          if [[ ! -x "$SDK_MANAGER" ]]; then
+            echo "::error title=Android SDK unavailable::Expected sdkmanager at $SDK_MANAGER on the ubuntu-latest runner."
+            exit 1
+          fi
+          if ! "$SDK_MANAGER" "platforms;android-35" "build-tools;35.0.0" "ndk;27.2.12479018" "cmake;3.22.1" > sdk-setup.log 2>&1; then
+            cat sdk-setup.log
+            MESSAGE=$(tail -n 15 sdk-setup.log | tr '\n' ' ')
+            echo "::error title=Android SDK setup failed::${MESSAGE//'%'/'%25'}"
+            exit 1
+          fi
+      - name: Verify HyperSound entry and scope
+        run: python3 .github/scripts/verify_hypersound.py
+      - name: Test fixed rollback shell against isolated fixtures
+        run: python3 .github/scripts/test_recovery_policy.py
+      - name: Test native guard and bounded ELF note parser
+        run: |
+          for name in probe_policy duration_policy; do
+            g++ -std=c++17 -Wall -Wextra -Werror -fsanitize=address,undefined -Iapp/src/main/cpp "app/src/test/cpp/${name}_test.cpp" -o "/tmp/hd-${name}-test"
+            "/tmp/hd-${name}-test"
+          done
+      - name: Test isolated LSPosed detour backend (no phone mutation)
+        run: |
+          g++ -std=c++17 -Wall -Wextra -Werror -fsanitize=address,undefined -pthread -Iapp/src/main/cpp -Inative-lab/src/main/cpp -Inative-lab/src/test/cpp/stubs native-lab/src/main/cpp/duration_detour.cpp native-lab/src/main/cpp/native_entry.cpp native-lab/src/test/cpp/native_lab_test.cpp -ldl -o /tmp/hd-ls-native-test
+          for mode in entry policy backend_failure no_continuation unit_scale null_backend null_target scale075 scale150 recursion concurrent; do
+            /tmp/hd-ls-native-test "$mode"
+          done
+      - uses: actions/cache@v4
+        with:
+          path: ~/.m2/repository/org/robolectric
+          key: robolectric-sdk-4.14.1-i7
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Test, lint, and assemble debug APK
+        shell: bash
+        run: |
+          set -o pipefail
+          ./gradlew --no-daemon :app:testDebugUnitTest :app:lintDebug :app:assembleDebug :recovery:lintDebug :recovery:assembleDebug :native-lab:testDebugUnitTest :native-lab:lintDebug :native-lab:assembleDebug 2>&1 | tee android-build.log
+      - name: Verify isolated development native APK (not published)
+        run: python3 .github/scripts/verify_native_lab.py
+      - name: Verify signing and package uniquely identified APK
+        run: bash .github/scripts/package_debug.sh
+      - name: Surface test and lint failures
+        if: failure()
+        run: python3 .github/scripts/report_failures.py
+      - name: Upload verification reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Android-verification-reports
+          path: |
+            app/build/test-results/
+            app/build/reports/
+            native-lab/build/test-results/
+            native-lab/build/reports/
+            android-build.log
+          if-no-files-found: ignore
+      - uses: actions/upload-artifact@v4
+        with:
+          name: HyperDream-debug-${{ github.sha }}
+          # APK files are already ZIPs. Store the outer Actions archive
+          # without another DEFLATE layer for mobile archive-reader compatibility.
+          compression-level: 0
+          path: build/distribution/
+          if-no-files-found: error
+
+  publish-testing-downloads:
+    # Explicitly dispatched builds only. PRs cannot publish or receive a write token.
+    if: github.event_name == 'workflow_dispatch'
+    needs: build
+    concurrency:
+      group: hyperdream-testing-publication
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: actions/download-artifact@v4
+        with:
+          name: HyperDream-debug-${{ github.sha }}
+          path: distribution
+      - name: Sign with persistent testing identity and verify
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          "$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" "build-tools;35.0.0" > /tmp/signing-sdk.log 2>&1 || { cat /tmp/signing-sdk.log; exit 1; }
+          python3 -m pip install 'cryptography==46.0.3'
+          bash .github/scripts/sign_testing_release.sh distribution
+      - name: Publish signed recovery APKs (no native ZIP)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd distribution
+          sha256sum -c SHA256SUMS.txt
+          TAG="testing-${GITHUB_SHA:0:8}"
+          cat > RELEASE-NOTES.md <<'NOTES'
+          HyperSound 1.7: animation navigation/injection removed. Experimental sound-only Xposed adapters; scope System Framework, System UI, NFC and optional Camera. See HYPERSOUND.md for exact event coverage and limits. No universal native-audio or device-success claim.
+          SAFETY UPDATE: Native testing is paused after a reported launcher incident. Do not install old NativeProbe ZIPs.
+          Launcher Recovery APK installs beside HyperDream, has no Xposed entry/native hooks, and requests root only after explicit confirmation.
+          Recovery disables only hyperdream_runtime (including pending update), then requires a full device reboot. It never clears launcher storage/layout or reboots automatically.
+          The main HyperDream APK also includes Device -> Launcher recovery; native export/apply are disabled.
+          Both APKs use a persistent testing/debug signing identity. Old per-run debug-signed installations may have a different certificate: use the separately named recovery APK first, without uninstalling the old app.
+          Signatures/CRCs/checksums verified in CI; physical-device recovery is not certified. See RECOVERY-INSTRUCTIONS.md and SIGNING-CERTIFICATE.txt.
+          NOTES
+          gh release upload "$TAG" ./*.apk SHA256SUMS.txt SIGNATURE.txt SIGNING-CERTIFICATE.txt BUILD-INFO.txt RECOVERY-INSTRUCTIONS.md HYPERSOUND.md
+          gh release edit "$TAG" --draft=false --prerelease --title "HyperDream HyperSound · ${GITHUB_SHA:0:8}" --notes-file RELEASE-NOTES.md

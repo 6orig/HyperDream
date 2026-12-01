@@ -1,0 +1,11 @@
+<resources>
+    <string name="app_name">HyperDream Launcher Recovery</string>
+    <string name="title">Roll back HyperDream</string>
+    <string name="explanation">This standalone recovery app has no Xposed entry, animation hook or native library. It can install beside HyperDream without replacing its signing certificate.\n\nWith your confirmation and root approval, it disables only HyperDream’s native module and sets its duration configuration to off. It also checks a pending module update. Then you must reboot the device.\n\nIt never clears launcher storage, resets your home-screen layout, downloads a launcher APK, changes other modules, or reboots automatically. It cannot repair firmware, recover already lost data, or guarantee Home recovery.</string>
+    <string name="disable">Disable HyperDream native module</string>
+    <string name="confirm">Request rollback with root?</string>
+    <string name="warning">Writes disable markers and an off/default duration configuration only inside HyperDream’s installed/pending native-module directories. Requires owner user 0. No automatic restart.\n\nAfter completion, reboot using the power menu—restarting only Home is insufficient. If Home still fails, disable HyperDream in LSPosed as well. Do not clear System Launcher storage.</string>
+    <string name="working">Checking and disabling HyperDream’s own native module…</string>
+    <string name="initial">No action requested. If you cannot open any app, use your root manager’s documented safe mode/recovery method to disable hyperdream_runtime, then reboot.</string>
+    <string name="manual">Manual recovery: disable “HyperDream Native Duration Test” in the root manager, then reboot. An already authorized recovery shell can create /data/adb/modules/hyperdream_runtime/disable. Do not delete launcher data. This app cannot fix an inaccessible device from outside Android.</string>
+</resources>

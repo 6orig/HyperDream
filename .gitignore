@@ -1,0 +1,24 @@
+# Local Android / IDE state
+.gradle/
+**/build/
+local.properties
+.idea/
+*.iml
+.externalNativeBuild/
+.cxx/
+
+# Signing material (never commit secrets)
+*.jks
+*.keystore
+keystore.properties
+
+# Local tools and OS files
+.venv/
+__pycache__/
+.DS_Store
+
+# Temporary research and tooling
+.cache/
+
+# Private device binaries downloaded for local analysis
+/google_drive/

@@ -1,0 +1,55 @@
+<resources>
+    <style name="Theme.HyperDream.ColorOS" parent="Theme.HyperDream">
+        <item name="colorPrimary">@color/coloros_primary</item>
+        <item name="colorOnPrimary">@color/coloros_on_primary</item>
+        <item name="colorPrimaryContainer">@color/coloros_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/coloros_on_primary_container</item>
+        <item name="colorSecondaryContainer">@color/coloros_primary_container</item>
+        <item name="colorOnSecondaryContainer">@color/coloros_on_primary_container</item>
+        <item name="android:colorBackground">@color/coloros_background</item>
+        <item name="colorSurface">@color/coloros_background</item>
+        <item name="colorSurfaceContainer">@color/coloros_surface</item>
+        <item name="colorSurfaceContainerLow">@color/coloros_surface</item>
+        <item name="colorOnSurface">@color/coloros_on_surface</item>
+        <item name="colorOnSurfaceVariant">@color/coloros_muted</item>
+        <item name="studioCardShape">@style/ShapeAppearance.StudioColorOS</item>
+    </style>
+    <style name="ShapeAppearance.StudioColorOS" parent=""><item name="cornerFamily">rounded</item><item name="cornerSize">28dp</item></style>
+    <style name="Theme.HyperDream.Glass" parent="Theme.HyperDream">
+        <item name="colorPrimary">@color/glass_primary</item>
+        <item name="colorOnPrimary">@color/glass_on_primary</item>
+        <item name="colorPrimaryContainer">@color/glass_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/glass_on_primary_container</item>
+        <item name="colorSecondaryContainer">@color/glass_primary_container</item>
+        <item name="colorOnSecondaryContainer">@color/glass_on_primary_container</item>
+        <item name="android:colorBackground">@color/glass_background</item>
+        <item name="colorSurface">@color/glass_background</item>
+        <item name="colorSurfaceContainer">@color/glass_surface</item>
+        <item name="colorSurfaceContainerLow">@color/glass_surface</item>
+        <item name="colorOnSurface">@color/glass_on_surface</item>
+        <item name="colorOnSurfaceVariant">@color/glass_muted</item>
+        <item name="studioCardShape">@style/ShapeAppearance.StudioGlass</item>
+    </style>
+    <style name="ShapeAppearance.StudioGlass" parent=""><item name="cornerFamily">rounded</item><item name="cornerSize">30dp</item></style>
+    <style name="Theme.HyperDream.Xiaomi" parent="Theme.HyperDream">
+        <item name="colorPrimary">@color/xiaomi_primary</item>
+        <item name="colorOnPrimary">@color/xiaomi_on_primary</item>
+        <item name="colorPrimaryContainer">@color/xiaomi_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/xiaomi_on_primary_container</item>
+        <item name="colorSecondaryContainer">@color/xiaomi_primary_container</item>
+        <item name="colorOnSecondaryContainer">@color/xiaomi_on_primary_container</item>
+        <item name="android:colorBackground">@color/xiaomi_background</item>
+        <item name="colorSurface">@color/xiaomi_background</item>
+        <item name="colorSurfaceContainer">@color/xiaomi_surface</item>
+        <item name="colorSurfaceContainerLow">@color/xiaomi_surface</item>
+        <item name="colorOnSurface">@color/xiaomi_on_surface</item>
+        <item name="colorOnSurfaceVariant">@color/xiaomi_muted</item>
+        <item name="studioCardShape">@style/ShapeAppearance.StudioXiaomi</item>
+    </style>
+    <style name="ShapeAppearance.StudioXiaomi" parent=""><item name="cornerFamily">rounded</item><item name="cornerSize">20dp</item></style>
+    <style name="StudioNavLabel" parent="TextAppearance.Material3.LabelSmall">
+        <item name="android:textSize">11sp</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:ellipsize">end</item>
+    </style>
+</resources>

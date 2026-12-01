@@ -1,0 +1,8 @@
+<resources>
+    <string name="recovery_heading">Launcher recovery · rollback HyperDream</string>
+    <string name="recovery_explanation">Native testing is paused following a reported launcher incident. This action turns off HyperDream’s own Java overrides and asks root to disable only its installed/pending native module. You must then reboot: restarting only Home cannot unload inherited native hooks. No launcher storage, home layout, binaries or other modules are cleared or replaced. This cannot guarantee recovery of an already damaged launcher.</string>
+    <string name="recovery_confirm">Disable HyperDream and prepare recovery</string>
+    <string name="recovery_confirmation">Turn off HyperDream’s duration and Java spring overrides, then request root to write disable markers and an off/default duration config only in hyperdream_runtime’s installed and pending-update directories?\n\nNo launcher restart or reboot is automatic. Reboot using the power menu after completion. A launcher-only restart is insufficient.\n\nThis does not clear launcher data or restore lost layouts/files. If Home still fails, disable HyperDream in LSPosed too and share the error. Keep your root manager’s recovery method available.</string>
+    <string name="recovery_idle">No recovery requested. Do not reinstall the withdrawn native ZIP. If Home is unusable, disable HyperDream Native Duration Test in your root manager and reboot.</string>
+    <string name="recovery_working">Turning off HyperDream overrides and checking its own native module…</string>
+</resources>
