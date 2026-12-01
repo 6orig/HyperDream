@@ -40,7 +40,7 @@ Provider methods authenticate the UID (self, system UID, or explicitly scoped Sy
 
 ## Validation
 
-Policy/provider tests cover process/UID allowlists, URI exact-basename classification, known effect IDs, dedicated narrow-adapter admission, DND/mute/user gating, bounded reports, default-off settings, missing clips, read-only file access and malformed paths. UI tests check animation navigation is gone. CI builds/lints/tests Android and retains recovery/native-lab regressions. No HyperOS physical device is connected; OEM signatures, framework injection, audible behavior, stream/DND interaction, camera enforcement and boot timing remain device-unverified.
+Policy/provider tests cover process/UID allowlists, URI exact-basename classification, known effect IDs, dedicated narrow-adapter admission, DND/mute/user gating, bounded reports, default-off settings, missing clips, read-only file access, explicit non-UNKNOWN asset lengths required by SoundPool and malformed paths. UI tests check animation navigation is gone. CI builds/lints/tests Android and retains recovery/native-lab regressions. No HyperOS physical device is connected; OEM signatures, framework injection, audible behavior, stream/DND interaction, camera enforcement and boot timing remain device-unverified.
 
 The prior testing private signing key is not present in this workspace snapshot. The existing certificate pin is not rotated, and no differently signed replacement is represented as an in-place update. CI produces intermediate debug artifacts; protected-key release publication is separate.
 

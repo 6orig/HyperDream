@@ -19,6 +19,7 @@ public final class HyperSoundProviderTest {
     @Test public void soundEndpointIsReadOnlyAndEnumDerived()throws Exception{
         clip(SoundEvent.LOCK);Uri uri=Uri.parse("content://"+SoundPolicy.AUTHORITY+"/hypersound/LOCK");
         try(android.os.ParcelFileDescriptor fd=provider.openFile(uri,"r")){assertNotNull(fd);}
+        try(android.content.res.AssetFileDescriptor audio=provider.openAssetFile(uri,"r")){assertEquals(3,audio.getLength());assertEquals(0,audio.getStartOffset());}
         for(String path:new String[]{"/hypersound/../LOCK","/hypersound/unknown","/other/LOCK","/hypersound/LOCK/extra"}){
             try{provider.openFile(Uri.parse("content://"+SoundPolicy.AUTHORITY+path),"r");fail(path);}catch(FileNotFoundException expected){}
         }

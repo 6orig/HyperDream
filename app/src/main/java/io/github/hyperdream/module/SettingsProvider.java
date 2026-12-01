@@ -69,6 +69,14 @@ public final class SettingsProvider extends ContentProvider {
         return android.os.ParcelFileDescriptor.open(file,android.os.ParcelFileDescriptor.MODE_READ_ONLY);
     }
 
+    @Override public android.content.res.AssetFileDescriptor openAssetFile(Uri uri,String mode) throws java.io.FileNotFoundException {
+        android.os.ParcelFileDescriptor descriptor=openFile(uri,mode);
+        long length=descriptor.getStatSize();
+        if(length<=0||length>2*1024*1024){try{descriptor.close();}catch(java.io.IOException ignored){}throw new java.io.FileNotFoundException("Invalid audio length");}
+        // SoundPool rejects UNKNOWN_LENGTH; a plain openFile provider would silently break every preload.
+        return new android.content.res.AssetFileDescriptor(descriptor,0,length);
+    }
+
     private android.content.Context providerContext() {
         android.content.Context context = getContext();
         if (context == null) {
