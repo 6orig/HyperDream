@@ -14,6 +14,9 @@ public final class SoundPolicy {
     }
     public static boolean playbackAllowed(int ringer,int filter,int systemVolume,int currentUser){return ringer==2&&filter==1&&systemVolume>0&&currentUser==0;}
     public static boolean fileUsageAllowed(Integer usage){return usage==null||usage==0||usage==13||usage==5;}
+    public static boolean enteringLowStorage(int oldLevel,int newLevel){return oldLevel>=-1&&oldLevel<=2&&newLevel>=1&&newLevel<=2&&oldLevel<1;}
+    public static boolean errorTone(int stream,int volume,int tone){return stream==1&&volume>0&&tone==26;}
+    public static boolean volumeFeedback(long elapsed,long window){return window>0&&window<=5000&&elapsed>=0&&elapsed<window;}
     public static SoundEvent effect(int id){if(id==0)return SoundEvent.TOUCH;if(id>=5&&id<=9)return SoundEvent.KEYBOARD;return null;}
     public static SoundEvent file(String path){
         if(path==null)return null;

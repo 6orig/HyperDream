@@ -24,9 +24,9 @@ LSPosed scopes: **System Framework (`android`), System UI (`com.android.systemui
 | NFC | AOSP `NfcService.playSound(1)` successful-detection sound only. Missing/different OEM method fails open. |
 | Touch | AudioService `playSoundEffectVolume` effect 0 only. Original upper-level effect-enabled setting remains checked; stream mute and zero requested volume remain respected. |
 | Keyboard | AudioService effect IDs 5–9 only. Gboard/vendor keyboards often use their own audio players and are not intercepted. |
-| Dedicated volume feedback | **Not implemented**. Touch effect 0/keyboard effect 5 are not relabelled as volume. |
-| Low storage | **Not implemented**: no portable dedicated audible trigger. A storage notification may use the general notification route, but is not a distinct storage override. |
-| Universal system errors | **Not implemented**: no universal Android error-audio trigger. No arbitrary method swallowing/notification suppression. |
+| Volume feedback | SystemUI `VolumeDialogControllerImpl.playTouchFeedback` only inside its original ringer-toggle feedback window. Replaces that narrow sound-only method, not every volume adjustment or volume key. Unknown OEM route remains original. |
+| Low storage | Observe `DeviceStorageMonitorService.updateNotifications(VolumeInfo,int,int)` after successful original on entering LOW/FULL from NORMAL/UNKNOWN. Extra cue only; the warning/notification and its existing audio are retained. Not a universal native low-storage override. |
+| System errors | `ToneGenerator.startTone(int,int)` only for `TONE_PROP_NACK` and an instance constructed on STREAM_SYSTEM with nonzero volume. Other tones, call/DTMF/emergency/alarm streams and vendor-native alerts are excluded. Not universal error coverage. |
 
 This is Java/Xposed audio-call interception, **not universal native audio interception**. The sound eventually plays through native audio, but HAL/DSP/AAudio/native SoundPool and vendor Rust playback do not thereby become hooked. No total-coverage or physical-device success claim.
 
@@ -43,3 +43,15 @@ Provider methods authenticate the UID (self, system UID, or explicitly scoped Sy
 Policy tests cover process/UID allowlists, URI exact-basename classification, known effect IDs and explicit unsupported categories. UI tests check animation navigation is gone. CI builds/lints/tests Android and retains recovery/native-lab regressions. No HyperOS physical device is connected; OEM signatures, framework injection, audible behavior, stream/DND interaction, camera enforcement and boot timing remain device-unverified.
 
 The prior testing private signing key is not present in this workspace snapshot. The existing certificate pin is not rotated, and no differently signed replacement is represented as an in-place update. CI produces intermediate debug artifacts; protected-key release publication is separate.
+
+## Source contracts inspected
+
+AOSP reference methods (public source inspected through GitHub; OEM equivalence not assumed):
+
+- https://github.com/aosp-mirror/platform_frameworks_base/blob/main/services/core/java/com/android/server/policy/PhoneWindowManager.java
+- https://github.com/aosp-mirror/platform_frameworks_base/blob/main/services/core/java/com/android/server/audio/AudioService.java
+- https://github.com/aosp-mirror/platform_frameworks_base/blob/main/services/core/java/com/android/server/storage/DeviceStorageMonitorService.java
+- https://github.com/aosp-mirror/platform_frameworks_base/blob/main/packages/SystemUI/src/com/android/systemui/volume/VolumeDialogControllerImpl.java
+- https://github.com/aosp-mirror/platform_frameworks_base/blob/main/media/java/android/media/ToneGenerator.java
+
+Only event semantics/signatures were used; no AOSP implementation was copied. These sources establish adapter intent, not proof of matching HyperOS methods.

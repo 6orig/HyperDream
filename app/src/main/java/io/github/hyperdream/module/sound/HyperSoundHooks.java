@@ -8,6 +8,7 @@ import de.robv.android.xposed.*;
 /** Sound-only adapters. Missing OEM classes/methods fail open; no auth/lifecycle result is ever replaced. */
 public final class HyperSoundHooks {
     private static final Map<Object,Integer> USAGES=Collections.synchronizedMap(new WeakHashMap<>());
+    private static final Map<Object,int[]> TONES=Collections.synchronizedMap(new WeakHashMap<>());
     private static final StringBuilder COVERAGE=new StringBuilder("HyperSound registration (not invocation/visual proof):\n");
     private interface Action { void run(XC_MethodHook.MethodHookParam p)throws Throwable; }
     private static XC_MethodHook before(Action action){return new XC_MethodHook(){@Override protected void beforeHookedMethod(MethodHookParam p){try{action.run(p);}catch(Throwable ignored){/* original executes */}}};}
@@ -38,6 +39,13 @@ public final class HyperSoundHooks {
         hook(loader,"android.media.MediaPlayer","setDataSource",before(p->{if(p.args.length>=2&&p.args[0] instanceof Context&&p.args[1] instanceof Uri)sourceBefore(p);}));
         hook(loader,"android.media.Ringtone","setUri",source);
         hook(loader,"android.media.MediaActionSound","play",before(p->{if(p.args.length==1&&Integer.valueOf(MediaActionSound.SHUTTER_CLICK).equals(p.args[0])&&!cameraEnforced(p.thisObject)&&SoundRuntime.play(SoundEvent.CAMERA))p.setResult(null);}));
+        try {
+            XposedBridge.hookAllConstructors(ToneGenerator.class,after(p->{if(p.args.length==2&&p.args[0] instanceof Integer&&p.args[1] instanceof Integer)TONES.put(p.thisObject,new int[]{(Integer)p.args[0],(Integer)p.args[1]});}));
+            hook(loader,"android.media.ToneGenerator","startTone",before(p->{int[] info=TONES.get(p.thisObject);
+                if(info!=null&&p.args.length==2&&p.args[0] instanceof Integer&&SoundPolicy.errorTone(info[0],info[1],(Integer)p.args[0])
+                    &&((java.lang.reflect.Method)p.method).getReturnType()==boolean.class&&SoundRuntime.play(SoundEvent.ERROR))p.setResult(true);
+            }));
+        }catch(Throwable unavailable){COVERAGE.append("ToneGenerator constructor: UNSUPPORTED\n");}
         if(framework){
             String pwm="com.android.server.policy.PhoneWindowManager";
             hook(loader,pwm,"init",after(p->{for(Object arg:p.args)if(arg instanceof Context){Context c=(Context)arg;SoundRuntime.init(c);SoundRuntime.report(c,COVERAGE.toString());break;}}));
@@ -52,9 +60,18 @@ public final class HyperSoundHooks {
                 if(p.args.length>1&&p.args[1] instanceof Float&&(Float)p.args[1]==0f)return;
                 SoundEvent e=SoundPolicy.effect((Integer)p.args[0]);if(((java.lang.reflect.Method)p.method).getReturnType()==void.class&&SoundRuntime.play(e)){Class<?> r=((java.lang.reflect.Method)p.method).getReturnType();if(r==void.class)p.setResult(null);}}});
             hook(loader,audio,"playSoundEffectVolume",effects);
+            hook(loader,"com.android.server.storage.DeviceStorageMonitorService","updateNotifications",after(p->{
+                if(p.args.length==3&&p.args[1] instanceof Integer&&p.args[2] instanceof Integer
+                    &&SoundPolicy.enteringLowStorage((Integer)p.args[1],(Integer)p.args[2]))SoundRuntime.play(SoundEvent.LOW_STORAGE);
+            }));
             hook(loader,"com.android.server.am.ActivityManagerService","finishBooting",after(p->{Context c=context(p.thisObject);SoundRuntime.init(c);new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(()->SoundRuntime.play(SoundEvent.BOOT),30000);}));
         }else{
             hook(loader,"android.app.Application","attach",after(p->{if(p.args.length>0&&p.args[0] instanceof Context){Context c=(Context)p.args[0];SoundRuntime.init(c);SoundRuntime.report(c,COVERAGE.toString());}}));
+            hook(loader,"com.android.systemui.volume.VolumeDialogControllerImpl","playTouchFeedback",before(p->{
+                long last=XposedHelpers.getLongField(p.thisObject,"mLastToggledRingerOn");
+                int window=XposedHelpers.getStaticIntField(p.thisObject.getClass(),"TOUCH_FEEDBACK_TIMEOUT_MS");
+                if(SoundPolicy.volumeFeedback(System.currentTimeMillis()-last,window)&&SoundRuntime.play(SoundEvent.VOLUME))p.setResult(null);
+            }));
             hook(loader,"com.android.nfc.NfcService","playSound",before(p->{if(p.args.length==1&&Integer.valueOf(1).equals(p.args[0])&&SoundRuntime.play(SoundEvent.NFC))p.setResult(null);}));
         }
         XposedBridge.log(COVERAGE.toString());
