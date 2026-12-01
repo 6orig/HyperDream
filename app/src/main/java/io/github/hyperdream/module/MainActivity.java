@@ -494,7 +494,7 @@ public final class MainActivity extends AppCompatActivity {
         for (int id : new int[]{R.id.page_hypersound, R.id.page_spring, R.id.page_motion, R.id.page_setup, R.id.page_features, R.id.page_fingerprints, R.id.page_icons}) {
             View page = findViewById(id);
             page.animate().cancel();
-            boolean visible = id == selected || (tab == StudioNavigationView.DEVICE && id == R.id.page_features);
+            boolean visible = id == selected;
             page.setVisibility(visible ? View.VISIBLE : View.GONE);
             page.setAlpha(1f);
             page.setTranslationY(0f);

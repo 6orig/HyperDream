@@ -40,6 +40,7 @@ final class SoundRuntime {
         int current=(Integer)de.robv.android.xposed.XposedHelpers.callStaticMethod(android.app.ActivityManager.class,"getCurrentUser");
         return audio!=null&&dnd!=null&&SoundPolicy.playbackAllowed(audio.getRingerMode(),dnd.getCurrentInterruptionFilter(),audio.getStreamVolume(AudioManager.STREAM_SYSTEM),current);
     }catch(RuntimeException unavailable){return false;}}
+    static boolean effectsEnabled(){try{return context!=null&&android.provider.Settings.System.getInt(context.getContentResolver(),android.provider.Settings.System.SOUND_EFFECTS_ENABLED,0)!=0;}catch(RuntimeException unavailable){return false;}}
     static boolean configured(SoundEvent event){return event!=null&&ready.containsKey(event)&&permitted();}
     static boolean play(SoundEvent event){if(!configured(event))return false;
         long now=SystemClock.elapsedRealtime();Long previous=LAST.put(event,now);if(previous!=null&&now-previous<100)return false;

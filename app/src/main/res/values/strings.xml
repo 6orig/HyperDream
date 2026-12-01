@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">HyperDream</string>
-    <string name="module_description">Experimental launcher animation duration, easing, and delay controls for LSPosed. HyperOS 4 compatibility unverified.</string>
+    <string name="module_description">HyperSound: experimental sound-only Xposed adapters for system framework, System UI, NFC and optional Camera. Silent mode, DND and camera restrictions respected. No launcher animation hooks.</string>
     <string name="tagline">Your animations. Your flow. Your HyperOS.</string>
     <string name="development_status">Early development</string>
     <string name="status_details">The Animator tab targets standard Android setters. The Spring tab separately targets a guarded Java launcher spring-provider API. Neither can control native-only HyperOS transitions. No HyperOS 4 device has been verified.</string>
@@ -19,8 +19,8 @@
     <string name="restart_notice">Settings save automatically. Restart the launcher or reboot after any change, including disabling or restoring defaults. Running launcher animations keep the previous configuration until its process restarts.</string>
     <string name="settings_saved">Saved. Reboot to apply.</string>
     <string name="brand_edition">MOTION STUDIO · HYPEROS</string>
-    <string name="glass_hero">Make it feel yours.</string>
-    <string name="glass_subtitle">A little faster. A little softer. Start with the feel you like.</string>
+    <string name="glass_hero">HyperSound. Your system, your sound.</string>
+    <string name="glass_subtitle">Import short clips. Choose events. Keep security and sound policy intact.</string>
     <string name="experimental_badge">EXPERIMENTAL · LAUNCHER SUPPORT UNVERIFIED</string>
     <string name="motion_title">Motion lab</string>
     <string name="motion_summary">Try a pace, choose a curve, then replay the preview. The preview works without LSPosed.</string>
@@ -124,7 +124,7 @@ Independent project. Not affiliated with Xiaomi or Samsung.</string>
     <string name="animator_caption">System sound customization, with explicit compatibility limits.</string>
     <string name="device_hero">Your setup, clearly.</string>
     <string name="device_caption">Build details, launcher setup, and honest compatibility reports.</string>
-    <string name="experimental_short">Experimental · launcher compatibility and visible effects are unverified. The native duration test needs separate installation and explicit configuration.</string>
+    <string name="experimental_short">HyperSound experimental build. Sound event coverage varies by ROM. No native launcher animation injection.</string>
     <string name="show_diagnostics">Show compatibility details</string>
     <string name="hide_diagnostics">Hide compatibility details</string>
     <string name="expanded">Expanded</string>

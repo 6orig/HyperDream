@@ -70,7 +70,7 @@ public final class HyperSoundHooks {
             hook(loader,"com.android.systemui.volume.VolumeDialogControllerImpl","playTouchFeedback",before(p->{
                 long last=XposedHelpers.getLongField(p.thisObject,"mLastToggledRingerOn");
                 int window=XposedHelpers.getStaticIntField(p.thisObject.getClass(),"TOUCH_FEEDBACK_TIMEOUT_MS");
-                if(SoundPolicy.volumeFeedback(System.currentTimeMillis()-last,window)&&SoundRuntime.play(SoundEvent.VOLUME))p.setResult(null);
+                if(SoundRuntime.effectsEnabled()&&SoundPolicy.volumeFeedback(System.currentTimeMillis()-last,window)&&SoundRuntime.play(SoundEvent.VOLUME))p.setResult(null);
             }));
             hook(loader,"com.android.nfc.NfcService","playSound",before(p->{if(p.args.length==1&&Integer.valueOf(1).equals(p.args[0])&&SoundRuntime.play(SoundEvent.NFC))p.setResult(null);}));
         }

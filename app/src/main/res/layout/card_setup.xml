@@ -33,8 +33,8 @@
     <TextView style="@style/StudioTitle" android:text="@string/personalization_heading" />
     <TextView style="@style/StudioBody" android:text="@string/personalization_scope" />
     <com.google.android.material.button.MaterialButton android:id="@+id/layout_preferences" style="@style/StudioButton" android:text="@string/personalization_open" />
-    <TextView style="@style/StudioTitle" android:layout_marginTop="24dp" android:text="@string/profiles_heading" />
-    <TextView style="@style/StudioBody" android:text="@string/profiles_scope" />
+    <TextView style="@style/StudioTitle" android:layout_marginTop="24dp" android:text="@string/profiles_heading" android:visibility="gone" />
+    <TextView style="@style/StudioBody" android:text="@string/profiles_scope" android:visibility="gone" />
     <com.google.android.material.button.MaterialButton android:id="@+id/motion_profiles" style="@style/StudioButton" android:text="@string/profiles_open" />
     <TextView style="@style/StudioTitle" android:layout_marginTop="24dp" android:text="@string/themes_heading" />
     <TextView android:id="@+id/theme_summary" style="@style/StudioBody" />
