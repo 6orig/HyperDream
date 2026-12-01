@@ -14,11 +14,11 @@ LSPosed scopes: **System Framework (`android`), System UI (`com.android.systemui
 |---|---|
 | Screen on/off | Observe PhoneWindowManager `screenTurnedOn` / `screenTurnedOff` after successful OEM method; default display only. Additional cues, never skip lifecycle methods. |
 | Fingerprint authentication | Observe AIDL/HIDL fingerprint `onAuthenticated` **after** normal processing and classify the Boolean result. Not a PhoneWindowManager authentication hook. Never alter biometric results, authorization, lockscreen or timing. Additional success/failure cue only. |
-| Lock/unlock | Replace exact `Lock`/`Unlock` sound URI basenames in Java MediaPlayer Context/Uri or Ringtone setUri routes. OEM SoundPool/native paths may bypass these hooks. Screen-off is not equated with locking. |
+| Lock/unlock | Replace only `KeyguardViewMediator.playSound(int)` when the ID equals its nonzero lock/unlock sound ID and lockscreen sounds are enabled. Also classify exact `Lock`/`Unlock` URI basenames with known sonification/notification attributes. Other IDs/trust cues and OEM native paths remain original. Screen-off is not equated with locking. |
 | Boot | Best-effort extra cue 30 seconds after AMS `finishBooting`; settings must be available and preload must have finished. Not the bootloader/vendor boot animation audio, and may not play before first unlock. |
 | Low battery | Exact `LowBattery` sound URI. Does not suppress a notification/warning or battery logic. |
 | Charging | Exact `ChargingStarted` / `WirelessChargingStarted` URI. OEM direct SoundPool/native implementations are not covered. |
-| Incoming notifications | Replace URI only for a MediaPlayer/Ringtone instance whose previously set AudioAttributes usage is **USAGE_NOTIFICATION**. Calls, alarms and arbitrary media are not redirected. Other notification usages/attribute ordering/OEM players may bypass it. |
+| Incoming notifications | Replace URI only for a MediaPlayer/Ringtone instance whose previously set AudioAttributes usage is **USAGE_NOTIFICATION**. Calls, alarms, unknown audio usage and arbitrary media are not redirected. Other notification usages/attribute ordering/OEM players may bypass it. |
 | Screenshot | Exact `camera_click` / `screenshot` URI, only when camera-sound enforcement is known false. This basename may also be used by camera, so it is not claimed screenshot-exclusive. |
 | Camera | Java `MediaActionSound.play(SHUTTER_CLICK)` only, and only if camera sound is not enforced. Unknown enforcement means no override. Native/vendor camera paths, recording sounds and legal restrictions are not bypassed. |
 | NFC | AOSP `NfcService.playSound(1)` successful-detection sound only. Missing/different OEM method fails open. |

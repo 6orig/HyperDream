@@ -4,8 +4,8 @@ package io.github.hyperdream.module.sound;
 public enum SoundEvent {
     SCREEN_ON("Screen on", "PhoneWindowManager.screenTurnedOn — additional cue"),
     SCREEN_OFF("Screen off", "PhoneWindowManager.screenTurnedOff — additional cue"),
-    LOCK("Lock", "Known lock sound URI at MediaPlayer/Ringtone"),
-    UNLOCK("Unlock", "Known unlock sound URI at MediaPlayer/Ringtone"),
+    LOCK("Lock", "KeyguardViewMediator.playSound lock ID; known lock URI with sound attributes"),
+    UNLOCK("Unlock", "KeyguardViewMediator.playSound unlock ID; known unlock URI with sound attributes"),
     FINGERPRINT_OK("Fingerprint accepted", "Fingerprint AuthenticationClient.onAuthenticated — additional cue, not an auth override"),
     FINGERPRINT_FAIL("Fingerprint rejected", "Fingerprint AuthenticationClient.onAuthenticated — additional cue"),
     BOOT("Boot completed", "ActivityManagerService.finishBooting — best effort, after credential storage becomes available"),

@@ -27,7 +27,7 @@ public final class HyperSoundHooks {
                 Object arg=p.args[i];Uri uri=arg instanceof Uri?(Uri)arg:arg instanceof String?Uri.parse((String)arg):null;
                 if(uri==null||SoundPolicy.AUTHORITY.equals(uri.getAuthority()))continue;
                 SoundEvent event=SoundPolicy.file(uri.getPath());
-                Integer usage=USAGES.get(p.thisObject);
+                Integer usage=usage(p.thisObject);
                 if(!SoundPolicy.fileUsageAllowed(usage))continue;
                 if(event==null&&usage!=null&&usage==AudioAttributes.USAGE_NOTIFICATION)event=SoundEvent.NOTIFICATION;
                 // All shutter-like paths preserve enforced camera sound policy.
@@ -67,6 +67,13 @@ public final class HyperSoundHooks {
             hook(loader,"com.android.server.am.ActivityManagerService","finishBooting",after(p->{Context c=context(p.thisObject);SoundRuntime.init(c);new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(()->SoundRuntime.play(SoundEvent.BOOT),30000);}));
         }else{
             hook(loader,"android.app.Application","attach",after(p->{if(p.args.length>0&&p.args[0] instanceof Context){Context c=(Context)p.args[0];SoundRuntime.init(c);SoundRuntime.report(c,COVERAGE.toString());}}));
+            hook(loader,"com.android.systemui.keyguard.KeyguardViewMediator","playSound",before(p->{
+                if(p.args.length!=1||!(p.args[0] instanceof Integer)||!SoundRuntime.lockSoundsEnabled())return;
+                int id=(Integer)p.args[0];if(id==0)return;
+                int lock=XposedHelpers.getIntField(p.thisObject,"mLockSoundId"),unlock=XposedHelpers.getIntField(p.thisObject,"mUnlockSoundId");
+                SoundEvent event=id==lock?SoundEvent.LOCK:id==unlock?SoundEvent.UNLOCK:null;
+                if(SoundRuntime.play(event))p.setResult(null);
+            }));
             hook(loader,"com.android.systemui.volume.VolumeDialogControllerImpl","playTouchFeedback",before(p->{
                 long last=XposedHelpers.getLongField(p.thisObject,"mLastToggledRingerOn");
                 int window=XposedHelpers.getStaticIntField(p.thisObject.getClass(),"TOUCH_FEEDBACK_TIMEOUT_MS");
@@ -79,11 +86,16 @@ public final class HyperSoundHooks {
     // Avoid reflection into XC_MethodHook protected methods: common URI adapter is called directly below.
     private static void sourceBefore(XC_MethodHook.MethodHookParam p){
         Uri uri=(Uri)p.args[1];if(SoundPolicy.AUTHORITY.equals(uri.getAuthority()))return;
-        SoundEvent event=SoundPolicy.file(uri.getPath());Integer usage=USAGES.get(p.thisObject);
+        SoundEvent event=SoundPolicy.file(uri.getPath());Integer usage=usage(p.thisObject);
         if(!SoundPolicy.fileUsageAllowed(usage))return;
         if(event==null&&usage!=null&&usage==AudioAttributes.USAGE_NOTIFICATION)event=SoundEvent.NOTIFICATION;
         if(event==SoundEvent.SCREENSHOT&&cameraEnforced(p.thisObject))return;
         if(SoundRuntime.configured(event))p.args[1]=SoundRuntime.uri(event);
+    }
+    private static Integer usage(Object player){
+        Integer usage=USAGES.get(player);if(usage!=null)return usage;
+        try{Object attrs=XposedHelpers.getObjectField(player,"mAudioAttributes");if(attrs instanceof AudioAttributes)return ((AudioAttributes)attrs).getUsage();}catch(Throwable unavailable){/* unknown stays original */}
+        return null;
     }
     private static boolean cameraEnforced(Object ignored){
         // Hidden system API, queried read-only. If unavailable, do not override a camera-like cue.
