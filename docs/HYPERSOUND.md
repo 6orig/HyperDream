@@ -36,7 +36,7 @@ Clips are decoded/preloaded on a dedicated background looper, never inside Phone
 
 Silent/vibrate mode, any active DND filter and muted/zero system stream block custom playback/replacement. If policy queries fail, original behavior is retained. Camera-like sounds additionally require a successful read-only enforcement query returning false. This is not a tool to bypass mandatory camera audio.
 
-Provider methods authenticate the UID (self, system UID, or explicitly scoped System UI/NFC/Camera package UID). Imported files are app-private; the provider opens read-only enum-derived filenames, rejects unsupported events/malformed paths/write modes and never grants arbitrary filesystem access. No public settings write endpoint. Registration reports are bounded/historical and do not imply invocation or audible success.
+Provider methods authenticate the UID (self, system UID, or explicitly scoped System UI/NFC/Camera package UID). If a player fails later while opening/decoding a substituted URI, the adapter cannot guarantee automatic original-audio recovery; use Restore original and reboot. Imported files are app-private; the provider opens read-only enum-derived filenames, rejects unsupported events/malformed paths/write modes and never grants arbitrary filesystem access. No public settings write endpoint. Registration reports are bounded/historical and do not imply invocation or audible success.
 
 ## Validation
 

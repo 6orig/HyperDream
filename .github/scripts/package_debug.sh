@@ -34,6 +34,7 @@ assert not list(Path(os.environ['DEST']).glob('*.zip')), 'Native module distribu
 PY
 printf 'Build: %s\nCommit: %s\nIntermediate CI APK signing: per-run debug key; published releases are re-signed with the persistent testing key.\nNative module: WITHDRAWN; recovery requires a device reboot.\nOn-device recovery: not verified\n' "$REVISION" "${GITHUB_SHA:-local}" > "$DEST/BUILD-INFO.txt"
 cp docs/LAUNCHER-RECOVERY.md "$DEST/RECOVERY-INSTRUCTIONS.md"
+cp docs/HYPERSOUND.md "$DEST/HYPERSOUND.md"
 
 python3 - "$DEST/BUILD-INFO.txt" <<'PYTESTS'
 from pathlib import Path

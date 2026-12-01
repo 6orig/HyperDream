@@ -128,6 +128,7 @@ jobs:
           sha256sum -c SHA256SUMS.txt
           TAG="testing-${GITHUB_SHA:0:8}"
           cat > RELEASE-NOTES.md <<'NOTES'
+          HyperSound 1.7: animation navigation/injection removed. Experimental sound-only Xposed adapters; scope System Framework, System UI, NFC and optional Camera. See HYPERSOUND.md for exact event coverage and limits. No universal native-audio or device-success claim.
           SAFETY UPDATE: Native testing is paused after a reported launcher incident. Do not install old NativeProbe ZIPs.
           Launcher Recovery APK installs beside HyperDream, has no Xposed entry/native hooks, and requests root only after explicit confirmation.
           Recovery disables only hyperdream_runtime (including pending update), then requires a full device reboot. It never clears launcher storage/layout or reboots automatically.
@@ -135,5 +136,5 @@ jobs:
           Both APKs use a persistent testing/debug signing identity. Old per-run debug-signed installations may have a different certificate: use the separately named recovery APK first, without uninstalling the old app.
           Signatures/CRCs/checksums verified in CI; physical-device recovery is not certified. See RECOVERY-INSTRUCTIONS.md and SIGNING-CERTIFICATE.txt.
           NOTES
-          gh release upload "$TAG" ./*.apk SHA256SUMS.txt SIGNATURE.txt SIGNING-CERTIFICATE.txt BUILD-INFO.txt RECOVERY-INSTRUCTIONS.md
-          gh release edit "$TAG" --draft=false --prerelease --title "HyperDream recovery · ${GITHUB_SHA:0:8}" --notes-file RELEASE-NOTES.md
+          gh release upload "$TAG" ./*.apk SHA256SUMS.txt SIGNATURE.txt SIGNING-CERTIFICATE.txt BUILD-INFO.txt RECOVERY-INSTRUCTIONS.md HYPERSOUND.md
+          gh release edit "$TAG" --draft=false --prerelease --title "HyperDream HyperSound · ${GITHUB_SHA:0:8}" --notes-file RELEASE-NOTES.md

@@ -60,6 +60,8 @@
         android:accessibilityLiveRegion="polite"
         android:textIsSelectable="true"
         android:text="@string/runtime_pending" />
+    <!-- Historical diagnostic views stay addressable for migration, but are not a visible animation section. -->
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:visibility="gone">
     <TextView style="@style/StudioTitle" android:layout_marginTop="24dp" android:text="@string/native_probe_heading" />
     <TextView style="@style/StudioBody" android:text="@string/native_probe_details" />
     <TextView style="@style/StudioTitle" android:layout_marginTop="16dp" android:text="@string/native_duration_heading" />
@@ -71,6 +73,7 @@
     <com.google.android.material.button.MaterialButton android:id="@+id/export_launcher" style="@style/StudioButton" android:text="@string/export_launcher" />
     <TextView style="@style/StudioBody" android:text="@string/export_explanation" />
     <com.google.android.material.button.MaterialButton android:id="@+id/hook_report_button" style="@style/StudioButton" android:text="@string/hook_report_title" />
+    </LinearLayout>
     <com.google.android.material.button.MaterialButton android:id="@+id/copy_diagnostics" style="@style/StudioButton" android:text="@string/copy_diagnostics" />
     <TextView style="@style/StudioBody" android:layout_marginTop="20dp" android:text="@string/safety_notice" android:textColor="?attr/colorError" />
 </LinearLayout>

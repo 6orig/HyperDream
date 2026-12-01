@@ -68,7 +68,7 @@ public final class HyperSoundHooks {
         }else{
             hook(loader,"android.app.Application","attach",after(p->{if(p.args.length>0&&p.args[0] instanceof Context){Context c=(Context)p.args[0];SoundRuntime.init(c);SoundRuntime.report(c,COVERAGE.toString());}}));
             hook(loader,"com.android.systemui.keyguard.KeyguardViewMediator","playSound",before(p->{
-                if(p.args.length!=1||!(p.args[0] instanceof Integer)||!SoundRuntime.lockSoundsEnabled())return;
+                if(p.args.length!=1||!(p.args[0] instanceof Integer)||((java.lang.reflect.Method)p.method).getReturnType()!=void.class||!SoundRuntime.lockSoundsEnabled())return;
                 int id=(Integer)p.args[0];if(id==0)return;
                 int lock=XposedHelpers.getIntField(p.thisObject,"mLockSoundId"),unlock=XposedHelpers.getIntField(p.thisObject,"mUnlockSoundId");
                 SoundEvent event=id==lock?SoundEvent.LOCK:id==unlock?SoundEvent.UNLOCK:null;
@@ -77,9 +77,9 @@ public final class HyperSoundHooks {
             hook(loader,"com.android.systemui.volume.VolumeDialogControllerImpl","playTouchFeedback",before(p->{
                 long last=XposedHelpers.getLongField(p.thisObject,"mLastToggledRingerOn");
                 int window=XposedHelpers.getStaticIntField(p.thisObject.getClass(),"TOUCH_FEEDBACK_TIMEOUT_MS");
-                if(SoundRuntime.effectsEnabled()&&SoundPolicy.volumeFeedback(System.currentTimeMillis()-last,window)&&SoundRuntime.play(SoundEvent.VOLUME))p.setResult(null);
+                if(((java.lang.reflect.Method)p.method).getReturnType()==void.class&&SoundRuntime.effectsEnabled()&&SoundPolicy.volumeFeedback(System.currentTimeMillis()-last,window)&&SoundRuntime.play(SoundEvent.VOLUME))p.setResult(null);
             }));
-            hook(loader,"com.android.nfc.NfcService","playSound",before(p->{if(p.args.length==1&&Integer.valueOf(1).equals(p.args[0])&&SoundRuntime.play(SoundEvent.NFC))p.setResult(null);}));
+            hook(loader,"com.android.nfc.NfcService","playSound",before(p->{if(p.args.length==1&&((java.lang.reflect.Method)p.method).getReturnType()==void.class&&Integer.valueOf(1).equals(p.args[0])&&SoundRuntime.play(SoundEvent.NFC))p.setResult(null);}));
         }
         XposedBridge.log(COVERAGE.toString());
     }
